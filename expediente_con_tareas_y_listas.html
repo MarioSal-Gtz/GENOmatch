@@ -1,0 +1,2754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente Genético - RBCPv3-Geno-21</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0274C6;
+            --secondary: #5994D0;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #DC2626;
+            --purple: #601969;
+            --text-primary: #20222A;
+            --text-secondary: #8F95A6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+            transition: all 0.4s ease;
+        }
+
+        /* Comparison Mode */
+        .comparison-mode .container {
+            max-width: 100%;
+        }
+
+        .comparison-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            transition: all 0.4s ease;
+        }
+
+        .comparison-mode .comparison-wrapper {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .expediente-panel {
+            transition: all 0.4s ease;
+        }
+
+        .comparison-mode .expediente-panel {
+            max-height: 90vh;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .comparison-mode .expediente-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .comparison-mode .expediente-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .comparison-mode .expediente-panel::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        /* Glass Card */
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .glass:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.25);
+        }
+
+        .comparison-mode .glass:hover {
+            transform: none;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dna-icon {
+            font-size: 38px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo .subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid #e5e7eb;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #34D399);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #FBBF24);
+            color: white;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple), #8B539C);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #EF4444);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.marked {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+            color: white;
+        }
+
+        /* Floating Legend Button */
+        .floating-legend-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(2, 116, 198, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .floating-legend-btn:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: 0 12px 32px rgba(2, 116, 198, 0.6);
+        }
+
+        /* Patient Card */
+        .patient-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+            position: relative;
+        }
+
+        .marked-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+            display: none;
+            animation: popIn 0.3s ease;
+        }
+
+        .marked-badge.show {
+            display: block;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .patient-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 68px;
+            height: 68px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            box-shadow: 0 4px 16px rgba(2, 116, 198, 0.3);
+        }
+
+        .patient-info h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .patient-id {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .hl7-badge {
+            background: linear-gradient(135deg, var(--success), #34D399);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .detail-box {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .detail-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.06);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .info-box {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+
+        .info-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        /* QC Panel */
+        .qc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .qc-item {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 14px;
+            border-radius: 10px;
+            border-left: 4px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .qc-item.fail { border-color: var(--danger); }
+        .qc-item.na { border-color: var(--text-secondary); }
+
+        .qc-label {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-fail {
+            background: linear-gradient(135deg, #DC2626, #EF4444);
+            color: white;
+        }
+
+        .badge-na {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+            color: white;
+        }
+
+        /* DNA Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .metric-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Genotype Table */
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            padding: 4px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 12px;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 11px 10px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .panel-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .panel-core { background: #DBEAFE; color: #1E40AF; }
+
+        .gene-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .gene-link:hover {
+            text-decoration: underline;
+        }
+
+        .genotype-cell {
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* Phenotypes */
+        .phenotypes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .pheno {
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .pheno.plus { background: #BBF7D0; color: #15803D; }
+        .pheno.zero { background: #F3F4F6; color: #6B7280; }
+        .pheno.weak { background: #BAE6FD; color: #0369A1; }
+        .pheno.star { background: #E9D5FF; color: #6B21A8; }
+        .pheno.amb { background: #FED7AA; color: #C2410C; }
+        .pheno.unx { background: #FECACA; color: #991B1B; }
+        .pheno.na { background: #FEF3C7; color: #92400E; }
+
+        /* Alert */
+        .alert {
+            background: rgba(255, 255, 255, 0.9);
+            border-left: 4px solid var(--danger);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .alert-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .alert-content h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--danger);
+        }
+
+        .alert-content p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            font-size: 12px;
+            opacity: 0.85;
+            margin-top: 20px;
+        }
+
+        /* Comparison Badge */
+        .comparison-badge {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: slideDown 0.3s ease;
+        }
+
+        .comparison-badge.show {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateX(-50%) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .comparison-badge-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .exit-comparison {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .exit-comparison:hover {
+            background: #B91C1C;
+            transform: scale(1.05);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 18px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideUp 0.3s ease;
+        }
+
+        .modal-content.large {
+            max-width: 900px;
+        }
+
+        @keyframes modalSlideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #f3f4f6;
+            color: var(--text-primary);
+        }
+
+        /* Legend Modal Content */
+        .legend-grid {
+            padding: 24px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+        }
+
+        .legend-sample {
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .legend-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Search Similar Modal */
+        .filter-section {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .filter-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-primary);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-option:hover {
+            background: #f3f4f6;
+        }
+
+        .filter-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .filter-option label {
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .filter-badge {
+            margin-left: auto;
+        }
+
+        .search-actions {
+            padding: 20px 24px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .results-section {
+            padding: 20px 24px;
+            border-top: 2px solid #e5e7eb;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .results-count {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            background: #f9fafb;
+            padding: 14px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .result-item:hover {
+            background: #f3f4f6;
+            transform: translateX(2px);
+        }
+
+        .result-info h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .result-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Comparison Modal */
+        .search-box {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 42px;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 36px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 116, 198, 0.1);
+        }
+
+        .expediente-list {
+            padding: 20px 24px;
+            max-height: 400px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .expediente-item {
+            background: #f9fafb;
+            padding: 14px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .expediente-item:hover {
+            background: #f3f4f6;
+            transform: translateX(2px);
+        }
+
+        .expediente-info h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .expediente-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .expediente-status {
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 0.3px;
+        }
+
+        .status-pass {
+            background: linear-gradient(135deg, #10B981, #34D399);
+            color: white;
+        }
+
+        .status-fail {
+            background: linear-gradient(135deg, #DC2626, #EF4444);
+            color: white;
+        }
+
+        .comparison-actions {
+            padding: 20px 24px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* TASKS SYSTEM */
+        .tasks-container {
+            padding: 24px;
+        }
+
+        .task-item {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            background: #f3f4f6;
+            transform: translateX(2px);
+        }
+
+        .task-item.overdue {
+            border-left-color: var(--danger);
+        }
+
+        .task-item.completed {
+            border-left-color: var(--success);
+            opacity: 0.7;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .task-expediente {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .task-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .task-assignee {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .task-due-date {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .task-due-date.overdue {
+            color: var(--danger);
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .task-btn-complete {
+            background: var(--success);
+            color: white;
+        }
+
+        .task-btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 116, 198, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* LISTS SYSTEM */
+        .lists-container {
+            padding: 24px;
+        }
+
+        .list-type-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .list-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .list-type-btn.active {
+            border-color: var(--primary);
+            background: rgba(2, 116, 198, 0.1);
+            color: var(--primary);
+        }
+
+        .list-item {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .list-item:hover {
+            background: #f3f4f6;
+            transform: translateX(2px);
+        }
+
+        .list-info {
+            flex: 1;
+        }
+
+        .list-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .list-details {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .list-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .list-badge.private {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .list-badge.public {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .list-badge.research {
+            background: #E0E7FF;
+            color: #3730A3;
+        }
+
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .category-btn {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-btn.selected {
+            border-color: var(--primary);
+            background: rgba(2, 116, 198, 0.1);
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .comparison-mode .comparison-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .category-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Legend Button -->
+    <button class="floating-legend-btn" onclick="toggleLegend()" title="Ver Leyenda">
+        ℹ️
+    </button>
+
+    <!-- Legend Modal -->
+    <div class="modal" id="legendModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📊 Leyenda de Antígenos</h3>
+                <button class="close-modal" onclick="toggleLegend()">✕</button>
+            </div>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno na">NA</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>NA (Muestra Fallida)</strong><br>
+                        La muestra no pasó el control de calidad
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno na">NA</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>NA (Sin Llamada)</strong><br>
+                        No se pudo determinar el antígeno
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno zero">0</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>0 (Negativo)</strong><br>
+                        La muestra es negativa para ese antígeno
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno weak">w</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>w (Débil)</strong><br>
+                        La muestra presenta expresión débil del antígeno
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno plus">+</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>+ (Positivo)</strong><br>
+                        La muestra es positiva para ese antígeno
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno star">*</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>* (Verificar)</strong><br>
+                        La base de datos ISBT no es clara, verificar genotipos específicos
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno amb">AMB</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>AMB (Ambiguo)</strong><br>
+                        La muestra es ambigua para ese antígeno (ej: 0 o +)
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-sample">
+                        <span class="pheno unx">UNX</span>
+                    </div>
+                    <div class="legend-description">
+                        <strong>UNX (Indefinido)</strong><br>
+                        Combinación indefinida de genotipos para ese antígeno
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tasks Modal -->
+    <div class="modal" id="tasksModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>📋 Gestión de Tareas</h3>
+                <button class="close-modal" onclick="closeTasks()">✕</button>
+            </div>
+            <div style="padding: 20px 24px; border-bottom: 1px solid #e5e7eb;">
+                <button class="btn btn-primary" onclick="openNewTaskForm()" style="width: 100%;">
+                    <span>➕</span> Nueva Tarea
+                </button>
+            </div>
+            <div class="tasks-container" id="tasksContainer">
+                <!-- Tasks will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- New Task Modal -->
+    <div class="modal" id="newTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Nueva Tarea</h3>
+                <button class="close-modal" onclick="closeNewTask()">✕</button>
+            </div>
+            <div style="padding: 24px;">
+                <form id="newTaskForm">
+                    <div class="form-group">
+                        <label class="form-label">Título de la Tarea *</label>
+                        <input type="text" class="form-input" id="taskTitle" placeholder="Ej: Revisar resultados de genotipificación" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descripción *</label>
+                        <textarea class="form-textarea" id="taskDescription" placeholder="Describe los detalles de la tarea..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Asignado a *</label>
+                        <input type="text" class="form-input" id="taskAssignee" placeholder="Nombre del responsable" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Fecha de Entrega *</label>
+                        <input type="date" class="form-input" id="taskDueDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Prioridad</label>
+                        <select class="form-select" id="taskPriority">
+                            <option value="low">🟢 Baja</option>
+                            <option value="medium" selected>🟡 Media</option>
+                            <option value="high">🔴 Alta</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeNewTask()">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <span>✓</span> Crear Tarea
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lists Modal -->
+    <div class="modal" id="listsModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3>📚 Gestión de Listas</h3>
+                <button class="close-modal" onclick="closeLists()">✕</button>
+            </div>
+            
+            <div class="lists-container">
+                <div class="list-type-selector">
+                    <button class="list-type-btn active" onclick="switchListType('private')" id="btnPrivate">
+                        🔒 Listas Privadas
+                    </button>
+                    <button class="list-type-btn" onclick="switchListType('public')" id="btnPublic">
+                        🌐 Listas Públicas
+                    </button>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-primary" onclick="openNewListForm()" style="width: 100%;">
+                        <span>➕</span> Nueva Lista
+                    </button>
+                </div>
+
+                <div id="listsContainer">
+                    <!-- Lists will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New List Modal -->
+    <div class="modal" id="newListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>➕ Nueva Lista</h3>
+                <button class="close-modal" onclick="closeNewList()">✕</button>
+            </div>
+            <div style="padding: 24px;">
+                <form id="newListForm">
+                    <div class="form-group">
+                        <label class="form-label">Nombre de la Lista *</label>
+                        <input type="text" class="form-input" id="listName" placeholder="Ej: Investigación Antígenos Raros" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-textarea" id="listDescription" placeholder="Describe el propósito de esta lista..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Lista *</label>
+                        <select class="form-select" id="listType">
+                            <option value="private">🔒 Privada (Solo yo)</option>
+                            <option value="public">🌐 Pública (Institución)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Categoría *</label>
+                        <div class="category-selector">
+                            <button type="button" class="category-btn" onclick="selectCategory('research', this)">
+                                🔬 Investigación
+                            </button>
+                            <button type="button" class="category-btn" onclick="selectCategory('antigens', this)">
+                                🧬 Antígenos Específicos
+                            </button>
+                            <button type="button" class="category-btn" onclick="selectCategory('vih', this)">
+                                🦠 VIH / Enfermedades
+                            </button>
+                            <button type="button" class="category-btn" onclick="selectCategory('rare', this)">
+                                ⭐ Casos Raros
+                            </button>
+                            <button type="button" class="category-btn" onclick="selectCategory('quality', this)">
+                                ✅ Control de Calidad
+                            </button>
+                            <button type="button" class="category-btn" onclick="selectCategory('other', this)">
+                                📁 Otros
+                            </button>
+                        </div>
+                        <input type="hidden" id="listCategory" required>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                        <button type="button" class="btn btn-secondary" onclick="closeNewList()">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <span>✓</span> Crear Lista
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add to List Modal -->
+    <div class="modal" id="addToListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📚 Agregar a Lista</h3>
+                <button class="close-modal" onclick="closeAddToList()">✕</button>
+            </div>
+            <div style="padding: 24px;">
+                <p style="margin-bottom: 16px; font-size: 13px; color: var(--text-secondary);">
+                    Selecciona las listas a las que deseas agregar el expediente <strong id="addToListExpediente">RBCPv3-Geno-21</strong>
+                </p>
+                <div id="addToListContainer">
+                    <!-- Available lists will be populated here -->
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="closeAddToList()">Cancelar</button>
+                    <button class="btn btn-success" onclick="addToSelectedLists()">
+                        <span>✓</span> Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Similar Modal -->
+    <div class="modal" id="searchSimilarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔍 Buscar Expedientes Similares</h3>
+                <button class="close-modal" onclick="closeSearchSimilar()">✕</button>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🧬 Genes</div>
+                <div class="filter-grid">
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-rhd" value="RHD">
+                        <label for="gene-rhd">RHD</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-kel" value="KEL">
+                        <label for="gene-kel">KEL</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-ackr1" value="ACKR1">
+                        <label for="gene-ackr1">ACKR1</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-slc14a1" value="SLC14A1">
+                        <label for="gene-slc14a1">SLC14A1</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-bcam" value="BCAM">
+                        <label for="gene-bcam">BCAM</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gene-slc4a1" value="SLC4A1">
+                        <label for="gene-slc4a1">SLC4A1</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🩸 Sistemas de Antígenos</div>
+                <div class="filter-grid">
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-rh" value="RH">
+                        <label for="ant-rh">RH</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-kell" value="KELL">
+                        <label for="ant-kell">KELL</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-duffy" value="DUFFY">
+                        <label for="ant-duffy">DUFFY</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-kidd" value="KIDD">
+                        <label for="ant-kidd">KIDD</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-lutheran" value="LUTHERAN">
+                        <label for="ant-lutheran">LUTHERAN</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ant-diego" value="DIEGO">
+                        <label for="ant-diego">DIEGO</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">🔬 Genotipos ISBT</div>
+                <div class="filter-grid">
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-rhd01" value="RHD*01">
+                        <label for="gt-rhd01">RHD*01</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-kel02" value="KEL*02">
+                        <label for="gt-kel02">KEL*02</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-fy01" value="FY*01">
+                        <label for="gt-fy01">FY*01</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-jk01" value="JK*01">
+                        <label for="gt-jk01">JK*01</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-jk02" value="JK*02">
+                        <label for="gt-jk02">JK*02</label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="gt-lu02" value="LU*02">
+                        <label for="gt-lu02">LU*02</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-title">💉 Fenotipos Predichos (Antígenos)</div>
+                <div class="filter-grid">
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-k" value="K">
+                        <label for="ag-k">K (Kell)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-k-neg" value="k">
+                        <label for="ag-k-neg">k (Cellano)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-fya" value="Fya">
+                        <label for="ag-fya">Fya (Duffy a)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-fyb" value="Fyb">
+                        <label for="ag-fyb">Fyb (Duffy b)</label>
+                        <span class="filter-badge pheno zero">0</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-jka" value="Jka">
+                        <label for="ag-jka">Jka (Kidd a)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-jkb" value="Jkb">
+                        <label for="ag-jkb">Jkb (Kidd b)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-lua" value="Lua">
+                        <label for="ag-lua">Lua (Lutheran a)</label>
+                        <span class="filter-badge pheno zero">0</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-lub" value="Lub">
+                        <label for="ag-lub">Lub (Lutheran b)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-dia" value="Dia">
+                        <label for="ag-dia">Dia (Diego a)</label>
+                        <span class="filter-badge pheno zero">0</span>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="ag-dib" value="Dib">
+                        <label for="ag-dib">Dib (Diego b)</label>
+                        <span class="filter-badge pheno plus">+</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-actions">
+                <button class="btn btn-secondary" onclick="clearFilters()">🔄 Limpiar Filtros</button>
+                <button class="btn btn-purple" onclick="searchSimilar()">🔍 Buscar Similares</button>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h4 style="font-size: 18px; font-weight: 700; color: var(--text-primary);">
+                        📊 Resultados de Búsqueda
+                    </h4>
+                    <span class="results-count" id="resultsCount">0 expedientes encontrados</span>
+                </div>
+                <div class="results-list" id="resultsList">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Modal -->
+    <div class="modal" id="comparisonModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🔍 Seleccionar Expediente para Comparar</h3>
+                <button class="close-modal" onclick="closeComparisonModal()">✕</button>
+            </div>
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar por ID o número de muestra..." oninput="filterExpedientes()">
+            </div>
+            <div class="expediente-list" id="expedienteList">
+                <!-- Lista de expedientes -->
+            </div>
+            <div class="comparison-actions">
+                <button class="btn btn-secondary" onclick="closeComparisonModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparison Badge -->
+    <div class="comparison-badge" id="comparisonBadge">
+        <span class="comparison-badge-text">📊 Modo Comparación Activo</span>
+        <button class="exit-comparison" onclick="exitComparison()">Salir</button>
+    </div>
+
+    <div class="container">
+        <div class="comparison-wrapper">
+            <!-- Main Expediente -->
+            <div class="expediente-panel" id="mainExpediente">
+                <!-- Header -->
+                <div class="header">
+                    <div class="logo">
+                        <div class="dna-icon">🧬</div>
+                        <div>
+                            <h1>RBC-GENOmatch</h1>
+                            <div class="subtitle">Sistema de Genotipificación de Grupos Sanguíneos</div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-warning" id="markBtn" onclick="toggleMark()">
+                            <span id="markIcon">⭐</span> <span id="markText">Marcar</span>
+                        </button>
+                        <button class="btn btn-primary" onclick="openTasks()">
+                            <span>📋</span> Tareas
+                        </button>
+                        <button class="btn btn-success" onclick="openLists()">
+                            <span>📚</span> Listas
+                        </button>
+                        <button class="btn btn-purple" onclick="openSearchSimilar()">
+                            <span>🔍</span> Buscar
+                        </button>
+                        <button class="btn btn-success" onclick="openComparisonModal()">
+                            <span>📊</span> Comparar
+                        </button>
+                        <button class="btn btn-secondary" onclick="openAddToList()">
+                            <span>➕</span> Agregar a Lista
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.print()">
+                            <span>🖨️</span> Imprimir
+                        </button>
+                        <button class="btn btn-primary" onclick="exportHL7()">
+                            <span>💾</span> HL7
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Patient Card HL7 -->
+                <div class="patient-card">
+                    <div class="marked-badge" id="markedBadge">
+                        ⭐ Marcado
+                    </div>
+                    <div class="patient-header">
+                        <div class="avatar">P21</div>
+                        <div class="patient-info">
+                            <h2>Paciente RBCPv3-Geno-21</h2>
+                            <div class="patient-id">
+                                <span>ID: RBCPv3-Geno-21</span>
+                                <span class="hl7-badge">HL7 v2.9</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="patient-details">
+                        <div class="detail-box">
+                            <div class="detail-label">ID Paciente (PID)</div>
+                            <div class="detail-value">RBCPv3-Geno-21</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Número de Muestra</div>
+                            <div class="detail-value">21</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Placa</div>
+                            <div class="detail-value">Geno</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Fecha</div>
+                            <div class="detail-value">16 Nov 2025</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Estado</div>
+                            <div class="detail-value">⚠️ Requiere Revisión</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Prioridad</div>
+                            <div class="detail-value">🔴 Alta</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alert -->
+                <div class="alert">
+                    <div class="alert-icon">⚠️</div>
+                    <div class="alert-content">
+                        <h4>Panel CORE Fallido</h4>
+                        <p>La muestra RBCPv3-Geno-21 no pasó el control de calidad del Panel CORE (Error: 2863). Los datos de genotipificación ISBT y fenotipos predichos no están disponibles.</p>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="grid">
+                    <!-- Sample Info -->
+                    <div class="glass">
+                        <div class="section-title">📊 Información de Muestra</div>
+                        <div class="info-grid">
+                            <div class="info-box">
+                                <div class="info-label">Placa</div>
+                                <div class="info-value">Geno</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Número</div>
+                                <div class="info-value">21</div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">ADN Estimado</div>
+                                <div class="info-value">11 <span style="font-size: 13px; color: var(--text-secondary);">ng</span></div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-label">Contaminación</div>
+                                <div class="info-value">0 <span style="font-size: 13px; color: var(--success);">✓</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QC Status -->
+                    <div class="glass">
+                        <div class="section-title">✅ Control de Calidad</div>
+                        <div class="qc-list">
+                            <div class="qc-item fail">
+                                <div class="qc-label">Panel CORE</div>
+                                <div>
+                                    <span class="badge badge-fail">FAIL</span>
+                                    <span style="font-size: 11px; color: var(--text-secondary); margin-left: 6px;">(2863)</span>
+                                </div>
+                            </div>
+                            <div class="qc-item na">
+                                <div class="qc-label">Panel EXPANDED</div>
+                                <span class="badge badge-na">NO_PANEL</span>
+                            </div>
+                            <div class="qc-item na">
+                                <div class="qc-label">Panel PLUS</div>
+                                <span class="badge badge-na">NO_PANEL</span>
+                            </div>
+                            <div class="qc-item na">
+                                <div class="qc-label">RHD Copy Number QC</div>
+                                <span class="badge badge-na">NA</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DNA Metrics -->
+                <div class="glass">
+                    <div class="section-title">🔬 Métricas de ADN</div>
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-icon">🧪</div>
+                            <div class="metric-value">11 ng</div>
+                            <div class="metric-label">ADN Estimado</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-icon">✓</div>
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">Score Contaminación</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-icon">⚡</div>
+                            <div class="metric-value">14.5%</div>
+                            <div class="metric-label">Primer Dimer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Genotype Data - TABLA COMPLETA -->
+                <div class="glass">
+                    <div class="section-title">🧬 Genotipos ISBT y Fenotipos Predichos</div>
+                    <p style="padding: 15px; background: #FEF3C7; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: #92400E; font-weight: 600;">
+                        ℹ️ <strong>Nota:</strong> Datos de ejemplo (Muestra Geno-20) para ilustrar visualización completa. La muestra Geno-21 requiere re-análisis.
+                    </p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Panel</th>
+                                    <th style="width: 100px;">Gen</th>
+                                    <th style="width: 140px;">Grupo de Antígenos</th>
+                                    <th style="width: 180px;">Genotipos ISBT</th>
+                                    <th>Fenotipos Predichos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- RHD System -->
+                                <tr>
+                                    <td><span class="panel-tag panel-core">CORE</span></td>
+                                    <td><a href="#" class="gene-link">RHD</a></td>
+                                    <td>RHD_Hybrids</td>
+                                    <td class="genotype-cell">Negative / Negative</td>
+                                    <td>
+                                        <div class="phenotypes">
+                                            <span class="pheno plus">RhD:++</span>
+                                            <span class="pheno zero">Dhybrid:0</span>
+                                            <span class="pheno zero">DIII-h:0</span>
+                                            <span class="pheno zero">DIV-h:0</span>
+                                            <span class="pheno zero">DV-h:0</span>
+                                            <span class="pheno zero">DVI:0</span>
+                                            <span class="pheno zero">BARC:0</span>
+                                            <span class="pheno zero">DBT:0</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="panel-tag panel-core">CORE</span></td>
+                                    <td>RHD</td>
+                                    <td>RHDCopyNumber</td>
+                                    <td class="genotype-cell"></td>
+                                    <td>
+                                        <div class="phenotypes">
+                                            <span class="pheno zero">RHDnum:2</span>
+                                            <span class="pheno zero">RHDeff:2</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- KEL System -->
+                                <tr>
+                                    <td><span class="panel-tag panel-core">CORE</span></td>
+                                    <td><a href="#" class="gene-link">KEL</a></td>
+                                    <td>Kel</td>
+                                    <td class="genotype-cell">KEL*02 / KEL*02</td>
+                                    <td>
+                                        <div class="phenotypes">
+                                            <span class="pheno zero">K:0</span>
+                                            <span class="pheno plus">k:+</span>
+                                            <span class="pheno zero">Kpa:0</span>
+                                            <span class="pheno plus">Kpb:+</span>
+                                            <span class="pheno zero">Kpc:0</span>
+                                            <span class="pheno zero">Jsa:0</span>
+                                            <span class="pheno plus">Jsb:+</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- ACKR1 / FY System -->
+                                <tr>
+                                    <td><span class="panel-tag panel-core">CORE</span></td>
+                                    <td><a href="#" class="gene-link">ACKR1</a></td>
+                                    <td>Fy</td>
+                                    <td class="genotype-cell">FY*02 / FY*02</td>
+                                    <td>
+                                        <div class="phenotypes">
+                                            <span class="pheno zero">Fya:0</span>
+                                            <span class="pheno plus">Fyb:+</span>
+                                            <span class="pheno plus">FY3:+</span>
+                                            <span class="pheno zero">Fyx:0</span>
+                                            <span class="pheno zero">GATA:0</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- SLC14A1 / JK System -->
+                                <tr>
+                                    <td><span class="panel-tag panel-core">CORE</span></td>
+                                    <td><a href="#" class="gene-link">SLC14A1</a></td>
+                                    <td>JK</td>
+                                    <td class="genotype-cell">JK*01 / JK*01</td>
+                                    <td>
+                                        <div class="phenotypes">
+                                            <span class="pheno plus">Jka:+</span>
+                                            <span class="pheno zero">Jkb:0</span>
+                                            <span class="pheno plus">Jk3:+</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- Más filas aquí según sea necesario -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="footer">
+                    <p><strong>RBC-GENOmatch</strong> - Sistema de Genotipificación de Grupos Sanguíneos</p>
+                    <p>Expediente generado el 16 de Noviembre de 2025 | HL7 v2.9 Compliant</p>
+                </div>
+            </div>
+
+            <!-- Comparison Expediente (Hidden by default) -->
+            <div class="expediente-panel" id="comparisonExpediente" style="display: none;">
+                <!-- Will be populated when comparison is active -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let isMarked = false;
+        let isComparisonMode = false;
+        let currentListType = 'private';
+        let selectedCategory = '';
+        let selectedListsForAdd = [];
+        
+        // Data Storage
+        let tasks = [];
+        let lists = [
+            {
+                id: 1,
+                name: 'Investigación RhD Variantes',
+                description: 'Casos de variantes RhD para estudio',
+                type: 'public',
+                category: 'research',
+                expedientes: ['RBCPv3-Geno-13', 'RBCPv3-Geno-17'],
+                createdBy: 'Dr. Martinez',
+                createdAt: '2025-11-10'
+            },
+            {
+                id: 2,
+                name: 'Antígenos Raros - Kell',
+                description: 'Expedientes con fenotipos Kell inusuales',
+                type: 'private',
+                category: 'antigens',
+                expedientes: ['RBCPv3-Geno-14'],
+                createdBy: 'Usuario Actual',
+                createdAt: '2025-11-12'
+            },
+            {
+                id: 3,
+                name: 'Pacientes VIH Positivo',
+                description: 'Monitoreo de pacientes con VIH',
+                type: 'public',
+                category: 'vih',
+                expedientes: [],
+                createdBy: 'Dr. Hernandez',
+                createdAt: '2025-11-08'
+            }
+        ];
+        
+        // Sample data for expedientes list
+        const expedientes = [
+            { 
+                id: 'RBCPv3-Geno-13', 
+                num: '13', 
+                placa: 'Geno', 
+                fecha: '15 Nov 2025', 
+                status: 'pass',
+                genes: ['RHD', 'KEL', 'ACKR1', 'SLC14A1'],
+                antigens: ['RH', 'KELL', 'DUFFY', 'KIDD'],
+                genotypes: ['RHD*01', 'KEL*02', 'FY*01', 'JK*01'],
+                phenotypes: ['K', 'k', 'Fya', 'Jka', 'Jkb']
+            },
+            { 
+                id: 'RBCPv3-Geno-14', 
+                num: '14', 
+                placa: 'Geno', 
+                fecha: '15 Nov 2025', 
+                status: 'pass',
+                genes: ['RHD', 'KEL', 'BCAM'],
+                antigens: ['RH', 'KELL', 'LUTHERAN'],
+                genotypes: ['RHD*01', 'KEL*02', 'LU*02'],
+                phenotypes: ['K', 'k', 'Lua', 'Lub']
+            },
+            { 
+                id: 'RBCPv3-Geno-15', 
+                num: '15', 
+                placa: 'Geno', 
+                fecha: '15 Nov 2025', 
+                status: 'fail',
+                genes: [],
+                antigens: [],
+                genotypes: [],
+                phenotypes: []
+            },
+            { 
+                id: 'RBCPv3-Geno-16', 
+                num: '16', 
+                placa: 'Geno', 
+                fecha: '15 Nov 2025', 
+                status: 'pass',
+                genes: ['ACKR1', 'SLC14A1', 'SLC4A1'],
+                antigens: ['DUFFY', 'KIDD', 'DIEGO'],
+                genotypes: ['FY*01', 'JK*01', 'JK*02'],
+                phenotypes: ['Fya', 'Jka', 'Jkb', 'Dia', 'Dib']
+            },
+            { 
+                id: 'RBCPv3-Geno-17', 
+                num: '17', 
+                placa: 'Geno', 
+                fecha: '16 Nov 2025', 
+                status: 'pass',
+                genes: ['RHD', 'KEL', 'ACKR1', 'SLC14A1', 'BCAM'],
+                antigens: ['RH', 'KELL', 'DUFFY', 'KIDD', 'LUTHERAN'],
+                genotypes: ['RHD*01', 'KEL*02', 'FY*01', 'JK*01', 'LU*02'],
+                phenotypes: ['K', 'k', 'Fya', 'Jka', 'Jkb', 'Lub']
+            },
+            { 
+                id: 'RBCPv3-Geno-18', 
+                num: '18', 
+                placa: 'Geno', 
+                fecha: '16 Nov 2025', 
+                status: 'pass',
+                genes: ['KEL', 'ACKR1'],
+                antigens: ['KELL', 'DUFFY'],
+                genotypes: ['KEL*02', 'FY*01'],
+                phenotypes: ['k', 'Fya']
+            },
+            { 
+                id: 'RBCPv3-Geno-19', 
+                num: '19', 
+                placa: 'Geno', 
+                fecha: '16 Nov 2025', 
+                status: 'fail',
+                genes: [],
+                antigens: [],
+                genotypes: [],
+                phenotypes: []
+            },
+            { 
+                id: 'RBCPv3-Geno-20', 
+                num: '20', 
+                placa: 'Geno', 
+                fecha: '16 Nov 2025', 
+                status: 'pass',
+                genes: ['RHD', 'SLC14A1', 'SLC4A1'],
+                antigens: ['RH', 'KIDD', 'DIEGO'],
+                genotypes: ['RHD*01', 'JK*02'],
+                phenotypes: ['Jkb', 'Dib']
+            },
+        ];
+
+        // ============= TASKS FUNCTIONS =============
+        function openTasks() {
+            document.getElementById('tasksModal').classList.add('active');
+            renderTasks();
+        }
+
+        function closeTasks() {
+            document.getElementById('tasksModal').classList.remove('active');
+        }
+
+        function openNewTaskForm() {
+            document.getElementById('newTaskModal').classList.add('active');
+        }
+
+        function closeNewTask() {
+            document.getElementById('newTaskModal').classList.remove('active');
+            document.getElementById('newTaskForm').reset();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+                        <p style="font-size: 16px; font-weight: 600;">No hay tareas creadas</p>
+                        <p style="font-size: 14px; margin-top: 8px;">Crea una nueva tarea para comenzar</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map((task, index) => {
+                const dueDate = new Date(task.dueDate);
+                const today = new Date();
+                const isOverdue = dueDate < today && !task.completed;
+                const dueDateStr = dueDate.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                return `
+                    <div class="task-item ${isOverdue ? 'overdue' : ''} ${task.completed ? 'completed' : ''}">
+                        <div class="task-header">
+                            <div>
+                                <div class="task-title">${task.title}</div>
+                                <div class="task-expediente">Expediente: RBCPv3-Geno-21</div>
+                            </div>
+                            <div class="task-actions">
+                                ${!task.completed ? `
+                                    <button class="task-btn task-btn-complete" onclick="completeTask(${index})">
+                                        ✓ Completar
+                                    </button>
+                                ` : ''}
+                                <button class="task-btn task-btn-delete" onclick="deleteTask(${index})">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                        <div class="task-description">${task.description}</div>
+                        <div class="task-meta">
+                            <div class="task-assignee">
+                                👤 ${task.assignee}
+                            </div>
+                            <div class="task-due-date ${isOverdue ? 'overdue' : ''}">
+                                📅 ${dueDateStr} ${isOverdue ? '(Vencida)' : ''}
+                            </div>
+                            <div style="font-size: 12px;">
+                                ${task.priority === 'high' ? '🔴' : task.priority === 'medium' ? '🟡' : '🟢'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeTask(index) {
+            tasks[index].completed = true;
+            renderTasks();
+        }
+
+        function deleteTask(index) {
+            if (confirm('¿Está seguro de eliminar esta tarea?')) {
+                tasks.splice(index, 1);
+                renderTasks();
+            }
+        }
+
+        // Handle task form submission
+        document.getElementById('newTaskForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const task = {
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                assignee: document.getElementById('taskAssignee').value,
+                dueDate: document.getElementById('taskDueDate').value,
+                priority: document.getElementById('taskPriority').value,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.push(task);
+            closeNewTask();
+            renderTasks();
+            alert('✅ Tarea creada exitosamente');
+        });
+
+        // ============= LISTS FUNCTIONS =============
+        function openLists() {
+            document.getElementById('listsModal').classList.add('active');
+            renderLists();
+        }
+
+        function closeLists() {
+            document.getElementById('listsModal').classList.remove('active');
+        }
+
+        function switchListType(type) {
+            currentListType = type;
+            document.getElementById('btnPrivate').classList.toggle('active', type === 'private');
+            document.getElementById('btnPublic').classList.toggle('active', type === 'public');
+            renderLists();
+        }
+
+        function renderLists() {
+            const container = document.getElementById('listsContainer');
+            const filteredLists = lists.filter(list => list.type === currentListType);
+
+            if (filteredLists.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 16px;">📚</div>
+                        <p style="font-size: 16px; font-weight: 600;">No hay listas ${currentListType === 'private' ? 'privadas' : 'públicas'}</p>
+                        <p style="font-size: 14px; margin-top: 8px;">Crea una nueva lista para comenzar</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryIcons = {
+                research: '🔬',
+                antigens: '🧬',
+                vih: '🦠',
+                rare: '⭐',
+                quality: '✅',
+                other: '📁'
+            };
+
+            container.innerHTML = filteredLists.map(list => `
+                <div class="list-item">
+                    <div class="list-info">
+                        <div class="list-name">${categoryIcons[list.category] || '📁'} ${list.name}</div>
+                        <div class="list-details">
+                            <span>${list.expedientes.length} expediente${list.expedientes.length !== 1 ? 's' : ''}</span>
+                            <span>•</span>
+                            <span>Creado por ${list.createdBy}</span>
+                            <span>•</span>
+                            <span>${new Date(list.createdAt).toLocaleDateString('es-MX')}</span>
+                        </div>
+                    </div>
+                    <span class="list-badge ${list.type}">${list.type === 'private' ? '🔒 Privada' : '🌐 Pública'}</span>
+                </div>
+            `).join('');
+        }
+
+        function openNewListForm() {
+            document.getElementById('newListModal').classList.add('active');
+        }
+
+        function closeNewList() {
+            document.getElementById('newListModal').classList.remove('active');
+            document.getElementById('newListForm').reset();
+            selectedCategory = '';
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
+        }
+
+        function selectCategory(category, button) {
+            selectedCategory = category;
+            document.getElementById('listCategory').value = category;
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('selected'));
+            button.classList.add('selected');
+        }
+
+        // Handle list form submission
+        document.getElementById('newListForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!selectedCategory) {
+                alert('Por favor selecciona una categoría');
+                return;
+            }
+            
+            const list = {
+                id: lists.length + 1,
+                name: document.getElementById('listName').value,
+                description: document.getElementById('listDescription').value,
+                type: document.getElementById('listType').value,
+                category: selectedCategory,
+                expedientes: [],
+                createdBy: 'Usuario Actual',
+                createdAt: new Date().toISOString().split('T')[0]
+            };
+
+            lists.push(list);
+            closeNewList();
+            renderLists();
+            alert('✅ Lista creada exitosamente');
+        });
+
+        function openAddToList() {
+            document.getElementById('addToListModal').classList.add('active');
+            renderAddToListOptions();
+        }
+
+        function closeAddToList() {
+            document.getElementById('addToListModal').classList.remove('active');
+            selectedListsForAdd = [];
+        }
+
+        function renderAddToListOptions() {
+            const container = document.getElementById('addToListContainer');
+            
+            if (lists.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <p>No hay listas disponibles. Crea una lista primero.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const categoryIcons = {
+                research: '🔬',
+                antigens: '🧬',
+                vih: '🦠',
+                rare: '⭐',
+                quality: '✅',
+                other: '📁'
+            };
+
+            container.innerHTML = lists.map(list => `
+                <div class="filter-option">
+                    <input type="checkbox" id="list-${list.id}" value="${list.id}" onchange="toggleListSelection(${list.id})">
+                    <label for="list-${list.id}" style="flex: 1;">
+                        ${categoryIcons[list.category] || '📁'} ${list.name}
+                        <span style="font-size: 11px; color: var(--text-secondary); display: block; margin-top: 2px;">
+                            ${list.type === 'private' ? '🔒 Privada' : '🌐 Pública'} • ${list.expedientes.length} expedientes
+                        </span>
+                    </label>
+                </div>
+            `).join('');
+        }
+
+        function toggleListSelection(listId) {
+            const index = selectedListsForAdd.indexOf(listId);
+            if (index === -1) {
+                selectedListsForAdd.push(listId);
+            } else {
+                selectedListsForAdd.splice(index, 1);
+            }
+        }
+
+        function addToSelectedLists() {
+            if (selectedListsForAdd.length === 0) {
+                alert('Por favor selecciona al menos una lista');
+                return;
+            }
+
+            const expedienteId = 'RBCPv3-Geno-21';
+            
+            selectedListsForAdd.forEach(listId => {
+                const list = lists.find(l => l.id === listId);
+                if (list && !list.expedientes.includes(expedienteId)) {
+                    list.expedientes.push(expedienteId);
+                }
+            });
+
+            closeAddToList();
+            alert(`✅ Expediente agregado a ${selectedListsForAdd.length} lista${selectedListsForAdd.length !== 1 ? 's' : ''}`);
+        }
+
+        // ============= EXISTING FUNCTIONS =============
+        // Toggle Legend
+        function toggleLegend() {
+            const modal = document.getElementById('legendModal');
+            modal.classList.toggle('active');
+        }
+
+        // Toggle Mark
+        function toggleMark() {
+            isMarked = !isMarked;
+            const btn = document.getElementById('markBtn');
+            const badge = document.getElementById('markedBadge');
+            const icon = document.getElementById('markIcon');
+            const text = document.getElementById('markText');
+            
+            if (isMarked) {
+                btn.classList.add('marked');
+                badge.classList.add('show');
+                icon.textContent = '⭐';
+                text.textContent = 'Marcado';
+            } else {
+                btn.classList.remove('marked');
+                badge.classList.remove('show');
+                icon.textContent = '⭐';
+                text.textContent = 'Marcar';
+            }
+        }
+
+        // Search Similar Functions
+        function openSearchSimilar() {
+            const modal = document.getElementById('searchSimilarModal');
+            modal.classList.add('active');
+        }
+
+        function closeSearchSimilar() {
+            const modal = document.getElementById('searchSimilarModal');
+            modal.classList.remove('active');
+        }
+
+        function clearFilters() {
+            const checkboxes = document.querySelectorAll('#searchSimilarModal input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+
+        function searchSimilar() {
+            const selectedGenes = Array.from(document.querySelectorAll('#searchSimilarModal input[id^="gene-"]:checked')).map(cb => cb.value);
+            const selectedAntigens = Array.from(document.querySelectorAll('#searchSimilarModal input[id^="ag-"]:checked')).map(cb => cb.value);
+            const selectedGenotypes = Array.from(document.querySelectorAll('#searchSimilarModal input[id^="gt-"]:checked')).map(cb => cb.value);
+            const selectedPhenotypes = Array.from(document.querySelectorAll('#searchSimilarModal input[id^="ag-"]:checked')).map(cb => cb.value);
+
+            const results = expedientes.filter(exp => {
+                if (exp.status === 'fail') return false;
+                
+                const matchGenes = selectedGenes.length === 0 || selectedGenes.some(g => exp.genes.includes(g));
+                const matchAntigens = selectedAntigens.length === 0 || exp.antigens.some(a => selectedAntigens.some(sa => a.includes(sa)));
+                const matchGenotypes = selectedGenotypes.length === 0 || selectedGenotypes.some(g => exp.genotypes.includes(g));
+                const matchPhenotypes = selectedPhenotypes.length === 0 || selectedPhenotypes.some(p => exp.phenotypes.includes(p));
+
+                return matchGenes || matchAntigens || matchGenotypes || matchPhenotypes;
+            });
+
+            displayResults(results);
+        }
+
+        function displayResults(results) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsCount = document.getElementById('resultsCount');
+            const resultsList = document.getElementById('resultsList');
+
+            resultsCount.textContent = `${results.length} expediente${results.length !== 1 ? 's' : ''} encontrado${results.length !== 1 ? 's' : ''}`;
+            resultsSection.style.display = 'block';
+            resultsList.innerHTML = '';
+
+            results.forEach(exp => {
+                const item = document.createElement('div');
+                item.className = 'result-item';
+                item.innerHTML = `
+                    <div class="result-info">
+                        <h4>${exp.id}</h4>
+                        <p>Placa: ${exp.placa} | Muestra: ${exp.num} | ${exp.fecha}</p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-success" onclick="loadComparisonFromSearch('${exp.id}')" style="padding: 6px 12px; font-size: 12px;">
+                            <span>📊</span> Comparar
+                        </button>
+                    </div>
+                `;
+
+                resultsList.appendChild(item);
+            });
+        }
+
+        function loadComparisonFromSearch(expedienteId) {
+            const expediente = expedientes.find(e => e.id === expedienteId);
+            if (expediente) {
+                closeSearchSimilar();
+                loadComparison(expediente);
+            }
+        }
+
+        // Comparison Functions
+        function openComparisonModal() {
+            const modal = document.getElementById('comparisonModal');
+            modal.classList.add('active');
+            populateExpedienteList();
+        }
+
+        function closeComparisonModal() {
+            const modal = document.getElementById('comparisonModal');
+            modal.classList.remove('active');
+        }
+
+        function populateExpedienteList() {
+            const list = document.getElementById('expedienteList');
+            list.innerHTML = '';
+            
+            expedientes.forEach(exp => {
+                const item = document.createElement('div');
+                item.className = 'expediente-item';
+                item.onclick = () => loadComparison(exp);
+                
+                item.innerHTML = `
+                    <div class="expediente-info">
+                        <h4>${exp.id}</h4>
+                        <p>Placa: ${exp.placa} | Muestra: ${exp.num} | ${exp.fecha}</p>
+                    </div>
+                    <span class="expediente-status ${exp.status === 'pass' ? 'status-pass' : 'status-fail'}">
+                        ${exp.status === 'pass' ? 'PASS' : 'FAIL'}
+                    </span>
+                `;
+                
+                list.appendChild(item);
+            });
+        }
+
+        function filterExpedientes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.expediente-item');
+            
+            items.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function loadComparison(expediente) {
+            closeComparisonModal();
+            isComparisonMode = true;
+            
+            document.body.classList.add('comparison-mode');
+            document.getElementById('comparisonBadge').classList.add('show');
+            
+            const comparisonPanel = document.getElementById('comparisonExpediente');
+            comparisonPanel.style.display = 'block';
+            
+            comparisonPanel.innerHTML = `
+                <div class="header">
+                    <div class="logo">
+                        <div class="dna-icon">🧬</div>
+                        <div>
+                            <h1>RBC-GENOmatch</h1>
+                            <div class="subtitle">Expediente de Comparación</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="patient-card">
+                    <div class="patient-header">
+                        <div class="avatar">P${expediente.num}</div>
+                        <div class="patient-info">
+                            <h2>Paciente ${expediente.id}</h2>
+                            <div class="patient-id">
+                                <span>ID: ${expediente.id}</span>
+                                <span class="hl7-badge">HL7 v2.9</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="patient-details">
+                        <div class="detail-box">
+                            <div class="detail-label">ID Paciente (PID)</div>
+                            <div class="detail-value">${expediente.id}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Número de Muestra</div>
+                            <div class="detail-value">${expediente.num}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Placa</div>
+                            <div class="detail-value">${expediente.placa}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Fecha</div>
+                            <div class="detail-value">${expediente.fecha}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">Estado</div>
+                            <div class="detail-value">${expediente.status === 'pass' ? '✅ Aprobado' : '⚠️ Fallido'}</div>
+                        </div>
+                        <div class="detail-box">
+                            <div class="detail-label">QC Status</div>
+                            <div class="detail-value">${expediente.status === 'pass' ? '🟢 PASS' : '🔴 FAIL'}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass">
+                    <div class="section-title">🧬 Perfil Genético</div>
+                    <p style="padding: 15px; background: ${expediente.status === 'pass' ? '#D1FAE5' : '#FEE2E2'}; border-radius: 8px; font-size: 13px; color: ${expediente.status === 'pass' ? '#065F46' : '#991B1B'}; font-weight: 600; margin-bottom: 15px;">
+                        ${expediente.status === 'pass' ? '✅ Muestra procesada correctamente' : '⚠️ Muestra requiere re-análisis'}
+                    </p>
+                    ${expediente.status === 'pass' ? `
+                    <div style="margin-bottom: 15px;">
+                        <strong style="font-size: 14px; color: var(--text-primary);">Genes:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                            ${expediente.genes.map(g => `<span class="panel-tag panel-core">${g}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <strong style="font-size: 14px; color: var(--text-primary);">Genotipos:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                            ${expediente.genotypes.map(g => `<span class="genotype-cell" style="padding: 4px 10px; background: #f3f4f6; border-radius: 6px;">${g}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div>
+                        <strong style="font-size: 14px; color: var(--text-primary);">Fenotipos:</strong>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                            ${expediente.phenotypes.map(p => `<span class="pheno plus">${p}:+</span>`).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function exitComparison() {
+            isComparisonMode = false;
+            document.body.classList.remove('comparison-mode');
+            document.getElementById('comparisonBadge').classList.remove('show');
+            document.getElementById('comparisonExpediente').style.display = 'none';
+        }
+
+        // Export HL7
+        function exportHL7() {
+            const hl7Data = `MSH|^~\\&|RBC-GENOmatch|LAB|BLOOD_BANK|FACILITY|20251116120000||ORU^R01|MSG001|P|2.9
+PID|1||RBCPv3-Geno-21||PATIENT^SAMPLE^||||||||||||||21
+OBR|1||21|Geno^Genotyping Panel^L|||20251116120000
+OBX|1|NM|DNA_EST^DNA Estimado^L||11|ng|||||F
+OBX|2|NM|CONT_SCORE^Contamination Score^L||0||||||F
+OBX|3|NM|PRIMER_DIM^Primer Dimer Fraction^L||0.145||||||F
+OBX|4|ST|PANEL_CORE^Panel CORE^L||FAIL (2863)||||||F
+OBX|5|ST|PANEL_EXP^Panel EXPANDED^L||NO_PANEL (NA)||||||F
+OBX|6|ST|PANEL_PLUS^Panel PLUS^L||NO_PANEL (NA)||||||F
+OBX|7|ST|RHD_QC^RHD Copy Number QC^L||NA||||||F
+NTE|1||Muestra requiere re-analisis debido a fallo en Panel CORE`;
+
+            const blob = new Blob([hl7Data], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'RBCPv3-Geno-21_HL7.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('✅ Datos exportados en formato HL7 v2.9');
+        }
+
+        // Close modals with click outside or ESC key
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    modal.classList.remove('active');
+                });
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.glass, .patient-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

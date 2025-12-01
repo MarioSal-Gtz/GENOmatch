@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBC-GENOmatch - Sistema de Banco de Sangre Molecular</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0274C6;
+            --primary-light: #5994D0;
+            --secondary: #601969;
+            --secondary-light: #8B539C;
+            --success: #10B981;
+            --success-light: #34D399;
+            --danger: #DC2626;
+            --danger-light: #EF4444;
+            --warning: #F59E0B;
+            --warning-light: #FBBF24;
+            --bg: #F5F6FA;
+            --text: #20222A;
+            --text-muted: #8F95A6;
+            --border: #E5E7EB;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--white);
+            border-right: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 30px 0;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-logo {
+            padding: 0 25px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-logo h1 {
+            color: var(--text);
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-logo h1 img {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .sidebar-logo .subtitle {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 25px;
+            margin: 0 15px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .sidebar-menu .icon {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 15px 25px;
+        }
+
+        .sidebar-section-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 25px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            padding: 30px 40px;
+            min-height: 100vh;
+        }
+
+        /* Page Section */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .page-header .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--white);
+            padding: 10px 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+        }
+
+        .user-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: var(--white); }
+        .stat-icon.green { background: linear-gradient(135deg, var(--success), var(--success-light)); color: var(--white); }
+        .stat-icon.purple { background: linear-gradient(135deg, var(--secondary), var(--secondary-light)); color: var(--white); }
+        .stat-icon.orange { background: linear-gradient(135deg, var(--warning), var(--warning-light)); color: var(--white); }
+        .stat-icon.red { background: linear-gradient(135deg, var(--danger), var(--danger-light)); color: var(--white); }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-change {
+            font-size: 12px;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .stat-change.positive { background: #D1FAE5; color: #059669; }
+        .stat-change.negative { background: #FEE2E2; color: var(--danger); }
+        .stat-change.neutral { background: #E0E7FF; color: #4F46E5; }
+
+        /* Panel Card */
+        .panel-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Two Column Layout */
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Search Section */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 20px;
+            padding-left: 50px;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(2, 116, 198, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        .search-btn {
+            padding: 16px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: var(--white);
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(2, 116, 198, 0.3);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            margin-bottom: -14px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Filter Section */
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            background: var(--white);
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Example Chips */
+        .example-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip:hover {
+            background: #E8F4FC;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-count {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .results-count strong {
+            color: var(--primary);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: var(--bg);
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* Sample Card */
+        .samples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .sample-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .sample-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 15px rgba(2, 116, 198, 0.1);
+        }
+
+        .sample-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .sample-id {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .sample-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .compatibility-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .compatibility-badge.high {
+            background: linear-gradient(135deg, var(--success), var(--success-light));
+            color: var(--white);
+        }
+
+        .compatibility-badge.medium {
+            background: linear-gradient(135deg, var(--warning), var(--warning-light));
+            color: var(--white);
+        }
+
+        .compatibility-badge.low {
+            background: linear-gradient(135deg, var(--danger), var(--danger-light));
+            color: var(--white);
+        }
+
+        .sample-genotypes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 10px;
+        }
+
+        .genotype-item {
+            font-size: 12px;
+        }
+
+        .genotype-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .genotype-value {
+            color: var(--text);
+            font-family: 'Monaco', monospace;
+            font-size: 11px;
+        }
+
+        .sample-phenotypes {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .phenotype {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .phenotype.positive {
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .phenotype.negative {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+
+        .sample-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sample-location {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .sample-abo {
+            padding: 4px 10px;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: var(--white);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Map */
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 16px;
+            display: none;
+        }
+
+        #map.active {
+            display: block;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        /* Timeline */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 12px;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 18px;
+            top: 40px;
+            width: 2px;
+            height: calc(100% - 20px);
+            background: var(--border);
+        }
+
+        .timeline-marker {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 16px;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .timeline-content h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .timeline-content p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .timeline-content .time {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* Tasks Section */
+        .tasks-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .task-column {
+            background: var(--bg);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .task-column-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .task-column-header h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .task-count {
+            padding: 2px 8px;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .task-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .task-card h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .task-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-priority {
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .task-priority.high { background: #FEE2E2; color: var(--danger); }
+        .task-priority.medium { background: #FEF3C7; color: #D97706; }
+        .task-priority.low { background: #D1FAE5; color: #059669; }
+
+        .task-assignee {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+        }
+
+        .action-btn {
+            padding: 16px;
+            background: var(--bg);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 24px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--bg);
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-group label span {
+            color: var(--danger);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 116, 198, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border: none;
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(2, 116, 198, 0.3);
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            border: 1px solid var(--success);
+            color: #059669;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        /* Request Section */
+        .request-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+            border-radius: 20px;
+            margin-top: 30px;
+        }
+
+        .request-section h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 16px 0 8px;
+        }
+
+        .request-section p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .request-btn {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--danger), var(--danger-light));
+            color: var(--white);
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .request-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .two-columns { grid-template-columns: 1fr; }
+            .tasks-columns { grid-template-columns: 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .main-content { margin-left: 0; padding: 20px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .samples-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <img src="1.png" alt="RBC-GENOmatch" style="max-width: 100%; height: auto; margin-bottom: 10px;">
+        </div>
+
+        <ul class="sidebar-menu">
+            <li><a href="#" class="active" onclick="showSection('dashboard')"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="#" onclick="showSection('search')"><span class="icon">🔍</span> Busqueda de Muestras</a></li>
+            <li><a href="#" onclick="showSection('genotypes')"><span class="icon">🧬</span> Genotipos</a></li>
+            <li><a href="#" onclick="showSection('inventory')"><span class="icon">🩸</span> Inventario</a></li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Analisis</div>
+
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="showSection('compatibility')"><span class="icon">🔬</span> Compatibilidad</a></li>
+            <li><a href="#" onclick="showSection('pharma')"><span class="icon">💊</span> Farmacogenomica</a></li>
+            <li><a href="#" onclick="showSection('donors')"><span class="icon">👥</span> Donantes</a></li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-section-title">Gestion</div>
+
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="showSection('reports')"><span class="icon">📈</span> Reportes</a></li>
+            <li><a href="#" onclick="showSection('tasks')"><span class="icon">📋</span> Tareas</a></li>
+            <li><a href="#" onclick="showSection('settings')"><span class="icon">⚙️</span> Configuracion</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="page-section active">
+            <div class="page-header">
+                <div>
+                    <h2>Panel de Control</h2>
+                    <div class="subtitle">Resumen general del banco de sangre molecular</div>
+                </div>
+                <div class="user-profile">
+                    <div class="user-avatar">JG</div>
+                    <div class="user-info">
+                        <h4>Dr. Jose Gonzalez</h4>
+                        <p>Genetista Principal</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="cards-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon blue">🧬</div>
+                    </div>
+                    <div class="stat-value">12,847</div>
+                    <div class="stat-label">Muestras Totales</div>
+                    <div class="stat-change positive">+342 este mes</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <div class="stat-value">11,923</div>
+                    <div class="stat-label">Genotipos Completos</div>
+                    <div class="stat-change positive">92.8% completitud</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon purple">🔬</div>
+                    </div>
+                    <div class="stat-value">36</div>
+                    <div class="stat-label">Sistemas ISBT</div>
+                    <div class="stat-change neutral">RH, MNS, KEL, FY...</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon orange">🎯</div>
+                    </div>
+                    <div class="stat-value">98.4%</div>
+                    <div class="stat-label">Precision de Matching</div>
+                    <div class="stat-change positive">+0.3% vs mes anterior</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon red">⚡</div>
+                    </div>
+                    <div class="stat-value">1,247</div>
+                    <div class="stat-label">Secuenciaciones Activas</div>
+                    <div class="stat-change positive">156 en proceso</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon blue">📋</div>
+                    </div>
+                    <div class="stat-value">3,589</div>
+                    <div class="stat-label">Busquedas (7 dias)</div>
+                    <div class="stat-change positive">+18% vs semana anterior</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon green">👥</div>
+                    </div>
+                    <div class="stat-value">24</div>
+                    <div class="stat-label">Personal Activo</div>
+                    <div class="stat-change neutral">18 tecnicos, 6 genetistas</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-icon purple">🌎</div>
+                    </div>
+                    <div class="stat-value">8,432</div>
+                    <div class="stat-label">Donantes Registrados</div>
+                    <div class="stat-change positive">+89 nuevos</div>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="two-columns">
+                <!-- Activity Timeline -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Actividad Reciente</div>
+                            <div class="panel-subtitle">Ultimas acciones en el sistema</div>
+                        </div>
+                    </div>
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker">🧬</div>
+                            <div class="timeline-content">
+                                <h4>Secuenciacion completada</h4>
+                                <p>Muestra SM-2024-12847 - Sistema RH completo</p>
+                                <div class="time">Hace 5 min</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker">✓</div>
+                            <div class="timeline-content">
+                                <h4>Compatibilidad encontrada</h4>
+                                <p>Match 98.7% entre donante D-8432 y receptor R-3421</p>
+                                <div class="time">Hace 12 min</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker">📥</div>
+                            <div class="timeline-content">
+                                <h4>Importacion de datos</h4>
+                                <p>156 nuevas muestras importadas desde NGS pipeline</p>
+                                <div class="time">Hace 23 min</div>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-marker">📊</div>
+                            <div class="timeline-content">
+                                <h4>Reporte generado</h4>
+                                <p>Informe mensual de distribucion de antigenos</p>
+                                <div class="time">Hace 1 hora</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <div class="panel-title">Acciones Rapidas</div>
+                            <div class="panel-subtitle">Funciones principales del sistema</div>
+                        </div>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="action-btn" onclick="showSection('search')">
+                            <div class="action-icon">➕</div>
+                            Nueva Muestra
+                        </button>
+                        <button class="action-btn" onclick="showSection('compatibility')">
+                            <div class="action-icon">🔍</div>
+                            Buscar Compatibilidad
+                        </button>
+                        <button class="action-btn">
+                            <div class="action-icon">📥</div>
+                            Importar Datos
+                        </button>
+                        <button class="action-btn" onclick="showSection('reports')">
+                            <div class="action-icon">📊</div>
+                            Generar Reporte
+                        </button>
+                        <button class="action-btn">
+                            <div class="action-icon">🧬</div>
+                            Analisis de Lote
+                        </button>
+                        <button class="action-btn" onclick="showSection('pharma')">
+                            <div class="action-icon">💊</div>
+                            Perfil Farmacogenomico
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Distribucion Geografica de Donantes</div>
+                        <div class="panel-subtitle">Ubicacion de donantes registrados en el sistema</div>
+                    </div>
+                </div>
+                <div id="dashboardMap" style="height: 400px; border-radius: 16px;"></div>
+            </div>
+        </section>
+
+        <!-- Search Section -->
+        <section id="search" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Busqueda de Muestras</h2>
+                    <div class="subtitle">Busqueda avanzada por genotipos, serotipos y antigenos</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <!-- Search Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchSearchTab('llm')">🤖 Busqueda por IA</button>
+                    <button class="tab-btn" onclick="switchSearchTab('traditional')">🔍 Busqueda Tradicional</button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <div class="search-input-wrapper">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Donantes O+ con Kell negativo en Guadalajara...">
+                        <button class="search-btn" onclick="performSearch()">
+                            <span>🔎</span> Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Example Chips -->
+                <div class="example-chips">
+                    <span style="font-size: 13px; color: var(--text-muted); font-weight: 600;">Ejemplos:</span>
+                    <span class="chip" onclick="searchExample('Donantes O+ con Kell negativo')">O+ Kell negativo</span>
+                    <span class="chip" onclick="searchExample('RHD*01W.1 heterocigotos en CDMX')">RHD*01W.1 CDMX</span>
+                    <span class="chip" onclick="searchExample('Compatibles con receptor FY*02N.01')">FY*02N.01</span>
+                    <span class="chip" onclick="searchExample('JK null phenotype')">JK null</span>
+                    <span class="chip" onclick="searchExample('MNS hybrid variants')">MNS hybrid</span>
+                </div>
+
+                <!-- Filters -->
+                <div style="margin-top: 20px;">
+                    <div style="font-size: 13px; color: var(--primary); font-weight: 600; cursor: pointer; margin-bottom: 15px;" onclick="toggleFilters()">
+                        ⚙️ Filtros Avanzados
+                    </div>
+                    <div class="filters-grid" id="filtersGrid" style="display: none;">
+                        <div class="filter-group">
+                            <label>Sistema ISBT</label>
+                            <select id="filterSystem">
+                                <option value="">Todos</option>
+                                <option value="RH">RH (004)</option>
+                                <option value="MNS">MNS (002)</option>
+                                <option value="KEL">KEL (006)</option>
+                                <option value="FY">FY (008)</option>
+                                <option value="JK">JK (009)</option>
+                                <option value="DI">DI (010)</option>
+                                <option value="DO">DO (014)</option>
+                                <option value="CO">CO (015)</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Ubicacion</label>
+                            <select id="filterLocation">
+                                <option value="">Todas</option>
+                                <option value="Guadalajara">Guadalajara</option>
+                                <option value="CDMX">CDMX</option>
+                                <option value="Monterrey">Monterrey</option>
+                                <option value="Puebla">Puebla</option>
+                                <option value="Queretaro">Queretaro</option>
+                                <option value="Leon">Leon</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Grupo ABO</label>
+                            <select id="filterABO">
+                                <option value="">Todos</option>
+                                <option value="O">O</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Compatibilidad</label>
+                            <select id="filterCompatibility">
+                                <option value="">Todas</option>
+                                <option value="high">Alta (>95%)</option>
+                                <option value="medium">Media (80-95%)</option>
+                                <option value="low">Baja (<80%)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="panel-card">
+                <div class="results-header">
+                    <div>
+                        <div class="panel-title">Resultados</div>
+                        <div class="results-count">Encontradas <strong id="resultCount">248</strong> muestras</div>
+                    </div>
+                    <div class="view-toggle">
+                        <button class="view-btn active" onclick="switchView('list')">📋 Lista</button>
+                        <button class="view-btn" onclick="switchView('map')">🗺️ Mapa</button>
+                    </div>
+                </div>
+
+                <div id="samplesGrid" class="samples-grid"></div>
+                <div id="map"></div>
+            </div>
+
+            <!-- Request Sequencing -->
+            <div class="request-section">
+                <div style="font-size: 48px;">🔬</div>
+                <h3>No encuentras lo que buscas?</h3>
+                <p>Si no has encontrado una muestra compatible, puedes solicitar una nueva secuenciacion.</p>
+                <button class="request-btn" onclick="openSequencingModal()">🧬 Solicitar Nueva Secuenciacion</button>
+            </div>
+        </section>
+
+        <!-- Genotypes Section -->
+        <section id="genotypes" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Genotipos</h2>
+                    <div class="subtitle">Analisis de genotipos por sistema ISBT</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Distribucion de Fenotipos RH</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="rhChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Distribucion por Grupo ABO</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="aboChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card full-width">
+                    <div class="panel-header">
+                        <div class="panel-title">Cobertura por Sistema ISBT</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="isbtChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Section -->
+        <section id="inventory" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Inventario</h2>
+                    <div class="subtitle">Estado actual del inventario de muestras</div>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">🩸</div>
+                    <div class="stat-value">4,231</div>
+                    <div class="stat-label">Unidades Disponibles</div>
+                    <div class="stat-change positive">+156 esta semana</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⏳</div>
+                    <div class="stat-value">342</div>
+                    <div class="stat-label">Por Vencer (7 dias)</div>
+                    <div class="stat-change negative">Atencion requerida</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-value">98.2%</div>
+                    <div class="stat-label">Calidad QC Pass</div>
+                    <div class="stat-change positive">Excelente</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">📦</div>
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Lotes Activos</div>
+                    <div class="stat-change neutral">En procesamiento</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">Inventario por Ubicacion</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Compatibility Section -->
+        <section id="compatibility" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Compatibilidad</h2>
+                    <div class="subtitle">Analisis de compatibilidad entre donantes y receptores</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">Buscar Compatibilidad</div>
+                </div>
+                <div class="filters-grid">
+                    <div class="filter-group">
+                        <label>ID Receptor</label>
+                        <input type="text" placeholder="R-2024-XXXXX">
+                    </div>
+                    <div class="filter-group">
+                        <label>Sistemas Requeridos</label>
+                        <input type="text" placeholder="RH, KEL, FY, JK">
+                    </div>
+                    <div class="filter-group">
+                        <label>Umbral Minimo</label>
+                        <select>
+                            <option value="95">95%</option>
+                            <option value="90">90%</option>
+                            <option value="85">85%</option>
+                            <option value="80">80%</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="search-btn" style="width: 100%;">🔬 Analizar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Distribucion de Compatibilidad</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="compatChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Matches por Ubicacion</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="matchesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pharmacogenomics Section -->
+        <section id="pharma" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Farmacogenomica</h2>
+                    <div class="subtitle">Analisis de genes CYP y HLA para prediccion de reacciones</div>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="stat-card">
+                    <div class="stat-icon purple">💊</div>
+                    <div class="stat-value">2,847</div>
+                    <div class="stat-label">Perfiles CYP</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">🧬</div>
+                    <div class="stat-value">1,923</div>
+                    <div class="stat-label">HLA Tipificados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">⚠️</div>
+                    <div class="stat-value">342</div>
+                    <div class="stat-label">Alertas de Interaccion</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+                    <div class="stat-value">94.7%</div>
+                    <div class="stat-label">Prediccion Exitosa</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">Genes CYP Analizados</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="cypChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Donors Section -->
+        <section id="donors" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Donantes</h2>
+                    <div class="subtitle">Gestion de donantes registrados</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">Distribucion Geografica</div>
+                </div>
+                <div id="donorsMap" style="height: 500px; border-radius: 16px;"></div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Reportes</h2>
+                    <div class="subtitle">Generacion y exportacion de reportes</div>
+                </div>
+            </div>
+
+            <div class="cards-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📊</div>
+                    <div class="stat-value">248</div>
+                    <div class="stat-label">Muestras Analizadas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Alta Compatibilidad</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple">📍</div>
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Ubicaciones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange">📈</div>
+                    <div class="stat-value">92.4%</div>
+                    <div class="stat-label">Compatibilidad Promedio</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Por Ubicacion</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="reportLocationChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Por Grupo ABO</div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="reportAboChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card" style="text-align: center; padding: 30px;">
+                <button class="search-btn" onclick="exportReport()">📥 Exportar Reporte JSON</button>
+            </div>
+        </section>
+
+        <!-- Tasks Section -->
+        <section id="tasks" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Tareas</h2>
+                    <div class="subtitle">Gestion de tareas y seguimiento de actividades</div>
+                </div>
+                <button class="search-btn" onclick="openTaskModal()">➕ Nueva Tarea</button>
+            </div>
+
+            <div class="tasks-columns">
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h3>📋 Pendientes</h3>
+                        <span class="task-count">4</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>Revisar muestras lote L-2024-089</h4>
+                        <p>Validar QC de 45 muestras importadas</p>
+                        <div class="task-meta">
+                            <span class="task-priority high">Alta</span>
+                            <span class="task-assignee">MH</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <h4>Actualizar protocolo KEL</h4>
+                        <p>Incorporar nuevos alelos detectados</p>
+                        <div class="task-meta">
+                            <span class="task-priority medium">Media</span>
+                            <span class="task-assignee">CM</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <h4>Capacitacion NGS</h4>
+                        <p>Preparar material para nuevo personal</p>
+                        <div class="task-meta">
+                            <span class="task-priority low">Baja</span>
+                            <span class="task-assignee">AT</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <h4>Reporte mensual</h4>
+                        <p>Generar estadisticas de noviembre</p>
+                        <div class="task-meta">
+                            <span class="task-priority medium">Media</span>
+                            <span class="task-assignee">JG</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h3>🔄 En Progreso</h3>
+                        <span class="task-count">3</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>Secuenciacion batch RH-2024-156</h4>
+                        <p>Procesando 78 muestras sistema RH</p>
+                        <div class="task-meta">
+                            <span class="task-priority high">Alta</span>
+                            <span class="task-assignee">RS</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <h4>Integracion API FHIR</h4>
+                        <p>Conectar con sistema nacional</p>
+                        <div class="task-meta">
+                            <span class="task-priority high">Alta</span>
+                            <span class="task-assignee">CM</span>
+                        </div>
+                    </div>
+                    <div class="task-card">
+                        <h4>Validacion donantes Monterrey</h4>
+                        <p>Verificar 32 registros nuevos</p>
+                        <div class="task-meta">
+                            <span class="task-priority medium">Media</span>
+                            <span class="task-assignee">PG</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-column">
+                    <div class="task-column-header">
+                        <h3>✅ Completadas</h3>
+                        <span class="task-count">5</span>
+                    </div>
+                    <div class="task-card" style="opacity: 0.7;">
+                        <h4>Calibracion equipo NGS</h4>
+                        <p>Mantenimiento preventivo completado</p>
+                        <div class="task-meta">
+                            <span class="task-priority low">Baja</span>
+                            <span class="task-assignee">AT</span>
+                        </div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.7;">
+                        <h4>Importar datos Guadalajara</h4>
+                        <p>156 muestras importadas exitosamente</p>
+                        <div class="task-meta">
+                            <span class="task-priority medium">Media</span>
+                            <span class="task-assignee">MH</span>
+                        </div>
+                    </div>
+                    <div class="task-card" style="opacity: 0.7;">
+                        <h4>Actualizacion base de datos</h4>
+                        <p>Migracion a PostgreSQL 16</p>
+                        <div class="task-meta">
+                            <span class="task-priority high">Alta</span>
+                            <span class="task-assignee">CM</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="page-section">
+            <div class="page-header">
+                <div>
+                    <h2>Configuracion</h2>
+                    <div class="subtitle">Ajustes del sistema y preferencias</div>
+                </div>
+            </div>
+
+            <div class="two-columns">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Preferencias Generales</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Idioma</label>
+                        <select class="form-select">
+                            <option>Espanol</option>
+                            <option>English</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Zona Horaria</label>
+                        <select class="form-select">
+                            <option>America/Mexico_City (GMT-6)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notificaciones</label>
+                        <select class="form-select">
+                            <option>Todas</option>
+                            <option>Solo importantes</option>
+                            <option>Ninguna</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Configuracion de Busqueda</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Resultados por pagina</label>
+                        <select class="form-select">
+                            <option>25</option>
+                            <option>50</option>
+                            <option>100</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Umbral de compatibilidad default</label>
+                        <select class="form-select">
+                            <option>95%</option>
+                            <option>90%</option>
+                            <option>85%</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sequencing Modal -->
+    <div class="modal" id="sequencingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🧬 Solicitar Secuenciacion</h3>
+                <button class="modal-close" onclick="closeSequencingModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="sequencingSuccess" class="alert-success" style="display: none;">
+                    ✅ Solicitud enviada exitosamente. ID: <strong id="sequencingId"></strong>
+                </div>
+                <div class="form-group">
+                    <label>ID del Paciente / Receptor <span>*</span></label>
+                    <input type="text" class="form-input" id="patientId" placeholder="P-2024-XXXXX">
+                </div>
+                <div class="form-group">
+                    <label>Sistemas ISBT Requeridos <span>*</span></label>
+                    <input type="text" class="form-input" id="requiredSystems" placeholder="RH, KEL, FY, JK">
+                </div>
+                <div class="form-group">
+                    <label>Alelos Especificos Buscados</label>
+                    <input type="text" class="form-input" id="specificAlleles" placeholder="RHD*01W.1, KEL*02">
+                </div>
+                <div class="form-group">
+                    <label>Fenotipos Deseados</label>
+                    <input type="text" class="form-input" id="desiredPhenotypes" placeholder="D+, K-, Fya+">
+                </div>
+                <div class="form-group">
+                    <label>Prioridad <span>*</span></label>
+                    <select class="form-select" id="priority">
+                        <option value="normal">Normal</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <textarea class="form-textarea" id="observations" placeholder="Detalles adicionales..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Solicitante <span>*</span></label>
+                    <input type="text" class="form-input" id="requester" placeholder="Dr./Dra. Nombre Completo">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSequencingModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="submitSequencing()">Enviar Solicitud</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const LOCATIONS = ['Guadalajara', 'CDMX', 'Monterrey', 'Puebla', 'Queretaro', 'Leon'];
+        const ABO_GROUPS = ['O', 'A', 'B', 'AB'];
+        const SYSTEMS = ['RH', 'KEL', 'FY', 'JK', 'MNS', 'DI', 'DO', 'CO'];
+
+        const LOCATION_COORDS = {
+            'Guadalajara': [20.6597, -103.3496],
+            'CDMX': [19.4326, -99.1332],
+            'Monterrey': [25.6866, -100.3161],
+            'Puebla': [19.0414, -98.2063],
+            'Queretaro': [20.5888, -100.3899],
+            'Leon': [21.1619, -101.6827]
+        };
+
+        // Generate Samples
+        function generateSamples(count = 248) {
+            const samples = [];
+            for (let i = 0; i < count; i++) {
+                const location = LOCATIONS[Math.floor(Math.random() * LOCATIONS.length)];
+                const abo = ABO_GROUPS[Math.floor(Math.random() * ABO_GROUPS.length)];
+                const rh = Math.random() > 0.15 ? 'Positivo' : 'Negativo';
+                const compatibility = (70 + Math.random() * 30).toFixed(1);
+
+                samples.push({
+                    id: `SM-2024-${(12000 + i).toString().padStart(5, '0')}`,
+                    date: `2024-11-${Math.floor(Math.random() * 23 + 1).toString().padStart(2, '0')}`,
+                    compatibility: parseFloat(compatibility),
+                    abo: abo,
+                    rh: rh,
+                    location: location,
+                    donor: ['MH', 'CM', 'AT', 'RS', 'PG'][Math.floor(Math.random() * 5)],
+                    genotypes: {
+                        RHD: Math.random() > 0.5 ? 'RHD*01/RHD*01' : 'RHD*01/RHD*01W.1',
+                        RHCE: 'RHCE*ce/RHCE*Ce',
+                        KEL: Math.random() > 0.9 ? 'KEL*01/KEL*02' : 'KEL*02/KEL*02',
+                        FY: 'FY*01/FY*02',
+                        JK: 'JK*01/JK*02'
+                    },
+                    phenotypes: {
+                        'D': Math.random() > 0.15 ? '+' : '-',
+                        'C': Math.random() > 0.3 ? '+' : '-',
+                        'c': Math.random() > 0.2 ? '+' : '-',
+                        'E': Math.random() > 0.7 ? '+' : '-',
+                        'e': Math.random() > 0.02 ? '+' : '-',
+                        'K': Math.random() > 0.9 ? '+' : '-'
+                    },
+                    qc: Math.random() > 0.25 ? 'PASS' : 'WARNING'
+                });
+            }
+            return samples;
+        }
+
+        let samples = generateSamples();
+        let filteredSamples = [...samples];
+        let charts = {};
+        let maps = {};
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+
+            // Initialize section-specific content
+            if (sectionId === 'dashboard') initDashboard();
+            if (sectionId === 'search') initSearch();
+            if (sectionId === 'genotypes') initGenotypes();
+            if (sectionId === 'inventory') initInventory();
+            if (sectionId === 'compatibility') initCompatibility();
+            if (sectionId === 'pharma') initPharma();
+            if (sectionId === 'donors') initDonors();
+            if (sectionId === 'reports') initReports();
+        }
+
+        // Dashboard
+        function initDashboard() {
+            if (maps.dashboard) return;
+
+            maps.dashboard = L.map('dashboardMap').setView([23.6345, -102.5528], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(maps.dashboard);
+
+            // Add markers
+            const locationCounts = {};
+            samples.forEach(s => {
+                locationCounts[s.location] = (locationCounts[s.location] || 0) + 1;
+            });
+
+            Object.entries(LOCATION_COORDS).forEach(([city, coords]) => {
+                const count = locationCounts[city] || 0;
+                const size = 20 + (count / 10);
+
+                const marker = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="width: ${size}px; height: ${size}px; background: linear-gradient(135deg, #0274C6, #5994D0); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3);">${count}</div>`,
+                    iconSize: [size, size]
+                });
+
+                L.marker(coords, { icon: marker })
+                    .addTo(maps.dashboard)
+                    .bindPopup(`<b>${city}</b><br>${count} donantes`);
+            });
+        }
+
+        // Search
+        function initSearch() {
+            renderSamples();
+        }
+
+        function renderSamples() {
+            const grid = document.getElementById('samplesGrid');
+            document.getElementById('resultCount').textContent = filteredSamples.length;
+
+            grid.innerHTML = filteredSamples.slice(0, 50).map(s => {
+                const compatClass = s.compatibility > 95 ? 'high' : s.compatibility > 80 ? 'medium' : 'low';
+                return `
+                    <div class="sample-card">
+                        <div class="sample-header">
+                            <div>
+                                <div class="sample-id">${s.id}</div>
+                                <div class="sample-date">${s.date}</div>
+                            </div>
+                            <span class="compatibility-badge ${compatClass}">${s.compatibility}%</span>
+                        </div>
+                        <div class="sample-genotypes">
+                            ${Object.entries(s.genotypes).map(([k, v]) => `
+                                <div class="genotype-item">
+                                    <span class="genotype-label">${k}:</span>
+                                    <span class="genotype-value">${v}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="sample-phenotypes">
+                            ${Object.entries(s.phenotypes).map(([k, v]) => `
+                                <span class="phenotype ${v === '+' ? 'positive' : 'negative'}">${k}${v}</span>
+                            `).join('')}
+                        </div>
+                        <div class="sample-footer">
+                            <span class="sample-location">📍 ${s.location}</span>
+                            <span class="sample-abo">${s.abo}${s.rh === 'Positivo' ? '+' : '-'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            filteredSamples = samples.filter(s => {
+                return s.id.toLowerCase().includes(query) ||
+                       s.location.toLowerCase().includes(query) ||
+                       s.abo.toLowerCase().includes(query) ||
+                       Object.values(s.genotypes).some(v => v.toLowerCase().includes(query));
+            });
+            renderSamples();
+        }
+
+        function searchExample(query) {
+            document.getElementById('searchInput').value = query;
+            performSearch();
+        }
+
+        function toggleFilters() {
+            const grid = document.getElementById('filtersGrid');
+            grid.style.display = grid.style.display === 'none' ? 'grid' : 'none';
+        }
+
+        function switchView(view) {
+            document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const grid = document.getElementById('samplesGrid');
+            const map = document.getElementById('map');
+
+            if (view === 'list') {
+                grid.style.display = 'grid';
+                map.classList.remove('active');
+            } else {
+                grid.style.display = 'none';
+                map.classList.add('active');
+                initSearchMap();
+            }
+        }
+
+        function initSearchMap() {
+            if (maps.search) {
+                maps.search.invalidateSize();
+                return;
+            }
+
+            maps.search = L.map('map').setView([23.6345, -102.5528], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(maps.search);
+
+            updateSearchMapMarkers();
+        }
+
+        function updateSearchMapMarkers() {
+            if (!maps.search) return;
+
+            const locationCounts = {};
+            filteredSamples.forEach(s => {
+                locationCounts[s.location] = (locationCounts[s.location] || 0) + 1;
+            });
+
+            Object.entries(LOCATION_COORDS).forEach(([city, coords]) => {
+                const count = locationCounts[city] || 0;
+                if (count === 0) return;
+
+                const size = 25 + (count / 5);
+                const marker = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="width: ${size}px; height: ${size}px; background: linear-gradient(135deg, #0274C6, #5994D0); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; font-weight: bold; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">${count}</div>`,
+                    iconSize: [size, size]
+                });
+
+                L.marker(coords, { icon: marker })
+                    .addTo(maps.search)
+                    .bindPopup(`<b>${city}</b><br>${count} muestras encontradas`);
+            });
+        }
+
+        function switchSearchTab(tab) {
+            document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const input = document.getElementById('searchInput');
+            input.placeholder = tab === 'llm'
+                ? 'Donantes O+ con Kell negativo en Guadalajara...'
+                : 'SM-2024-12847, RHD*01W.1, KEL...';
+        }
+
+        // Charts Initialization Functions
+        function initGenotypes() {
+            // RH Chart
+            if (charts.rh) charts.rh.destroy();
+            charts.rh = new Chart(document.getElementById('rhChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['D+', 'C+', 'c+', 'E+', 'e+'],
+                    datasets: [{
+                        label: 'Fenotipos RH',
+                        data: [85, 68, 80, 29, 98],
+                        backgroundColor: 'rgba(96, 25, 105, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // ABO Chart
+            if (charts.abo) charts.abo.destroy();
+            charts.abo = new Chart(document.getElementById('aboChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['O', 'A', 'B', 'AB'],
+                    datasets: [{
+                        data: [45, 28, 20, 7],
+                        backgroundColor: ['#0274C6', '#10B981', '#F59E0B', '#601969']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // ISBT Chart
+            if (charts.isbt) charts.isbt.destroy();
+            charts.isbt = new Chart(document.getElementById('isbtChart'), {
+                type: 'bar',
+                data: {
+                    labels: SYSTEMS,
+                    datasets: [{
+                        label: 'Cobertura %',
+                        data: [98.7, 96.3, 95.8, 94.2, 93.6, 91.4, 89.7, 88.3],
+                        backgroundColor: 'rgba(2, 116, 198, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function initInventory() {
+            if (charts.inventory) charts.inventory.destroy();
+            charts.inventory = new Chart(document.getElementById('inventoryChart'), {
+                type: 'bar',
+                data: {
+                    labels: LOCATIONS,
+                    datasets: [{
+                        label: 'Unidades',
+                        data: [845, 723, 612, 534, 423, 394],
+                        backgroundColor: 'rgba(2, 116, 198, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function initCompatibility() {
+            if (charts.compat) charts.compat.destroy();
+            charts.compat = new Chart(document.getElementById('compatChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['Alta (>95%)', 'Media (80-95%)', 'Baja (<80%)'],
+                    datasets: [{
+                        data: [35, 48, 17],
+                        backgroundColor: ['#10B981', '#F59E0B', '#DC2626']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            if (charts.matches) charts.matches.destroy();
+            charts.matches = new Chart(document.getElementById('matchesChart'), {
+                type: 'bar',
+                data: {
+                    labels: LOCATIONS,
+                    datasets: [{
+                        label: 'Matches',
+                        data: [45, 38, 52, 31, 28, 34],
+                        backgroundColor: 'rgba(96, 25, 105, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function initPharma() {
+            if (charts.cyp) charts.cyp.destroy();
+            charts.cyp = new Chart(document.getElementById('cypChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['CYP2D6', 'CYP2C19', 'CYP2C9', 'CYP3A4', 'CYP1A2'],
+                    datasets: [{
+                        label: 'Perfiles analizados',
+                        data: [2847, 2654, 2432, 2198, 1876],
+                        backgroundColor: 'rgba(96, 25, 105, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function initDonors() {
+            if (maps.donors) return;
+
+            maps.donors = L.map('donorsMap').setView([23.6345, -102.5528], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap'
+            }).addTo(maps.donors);
+
+            const donorCounts = { 'Guadalajara': 2847, 'CDMX': 1923, 'Monterrey': 1234, 'Puebla': 876, 'Queretaro': 652, 'Leon': 543 };
+
+            Object.entries(LOCATION_COORDS).forEach(([city, coords]) => {
+                const count = donorCounts[city];
+                const size = 30 + (count / 50);
+
+                const marker = L.divIcon({
+                    className: 'custom-marker',
+                    html: `<div style="width: ${size}px; height: ${size}px; background: linear-gradient(135deg, #601969, #8B539C); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold; box-shadow: 0 3px 10px rgba(0,0,0,0.3);">${count}</div>`,
+                    iconSize: [size, size]
+                });
+
+                L.marker(coords, { icon: marker })
+                    .addTo(maps.donors)
+                    .bindPopup(`<b>${city}</b><br>${count} donantes registrados`);
+            });
+        }
+
+        function initReports() {
+            if (charts.reportLocation) charts.reportLocation.destroy();
+            charts.reportLocation = new Chart(document.getElementById('reportLocationChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: LOCATIONS,
+                    datasets: [{
+                        data: [45, 38, 52, 34, 31, 28],
+                        backgroundColor: ['#0274C6', '#10B981', '#601969', '#F59E0B', '#DC2626', '#5994D0']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            if (charts.reportAbo) charts.reportAbo.destroy();
+            charts.reportAbo = new Chart(document.getElementById('reportAboChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'],
+                    datasets: [{
+                        label: 'Muestras',
+                        data: [62, 8, 45, 6, 32, 4, 12, 2],
+                        backgroundColor: 'rgba(2, 116, 198, 0.8)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function exportReport() {
+            const report = {
+                timestamp: new Date().toISOString(),
+                totalSamples: filteredSamples.length,
+                statistics: {
+                    highCompatibility: filteredSamples.filter(s => s.compatibility > 95).length,
+                    averageCompatibility: (filteredSamples.reduce((a, b) => a + b.compatibility, 0) / filteredSamples.length).toFixed(2)
+                },
+                samples: filteredSamples.slice(0, 100)
+            };
+
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `RBC_GENOmatch_Report_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        // Modal Functions
+        function openSequencingModal() {
+            document.getElementById('sequencingModal').classList.add('active');
+            document.getElementById('sequencingSuccess').style.display = 'none';
+        }
+
+        function closeSequencingModal() {
+            document.getElementById('sequencingModal').classList.remove('active');
+        }
+
+        function submitSequencing() {
+            const patientId = document.getElementById('patientId').value;
+            const requiredSystems = document.getElementById('requiredSystems').value;
+            const requester = document.getElementById('requester').value;
+
+            if (!patientId || !requiredSystems || !requester) {
+                alert('Por favor completa todos los campos obligatorios');
+                return;
+            }
+
+            const requestId = `SEQ-2024-${Math.floor(10000 + Math.random() * 90000)}`;
+            document.getElementById('sequencingId').textContent = requestId;
+            document.getElementById('sequencingSuccess').style.display = 'block';
+
+            setTimeout(() => {
+                closeSequencingModal();
+                // Reset form
+                document.getElementById('patientId').value = '';
+                document.getElementById('requiredSystems').value = '';
+                document.getElementById('requester').value = '';
+            }, 3000);
+        }
+
+        function openTaskModal() {
+            alert('Modal de nueva tarea - Por implementar');
+        }
+
+        // Click outside modal to close
+        document.getElementById('sequencingModal').addEventListener('click', function(e) {
+            if (e.target === this) closeSequencingModal();
+        });
+
+        // Initialize dashboard on load
+        window.addEventListener('load', () => {
+            setTimeout(initDashboard, 100);
+        });
+    </script>
+</body>
+</html>

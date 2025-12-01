@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBC-GENOmatch - Dashboard Principal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #F5F6FA;
+            color: #20222A;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: #FFFFFF;
+            border-right: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 40px 0;
+            box-shadow: none;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            padding: 0 30px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar-logo h1 {
+            color: #20222A;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-logo .dna-icon {
+            font-size: 32px;
+        }
+
+        .sidebar-logo .subtitle {
+            font-size: 11px;
+            color: #8F95A6;
+            font-weight: 500;
+            margin-top: 5px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 30px;
+            margin: 0 20px;
+            color: #8F95A6;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 24px;
+            cursor: pointer;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #F5F6FA;
+            color: #0274C6;
+        }
+
+        .sidebar-menu .icon {
+            margin-right: 15px;
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            padding: 40px 50px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header h2 {
+            font-size: 32px;
+            color: #20222A;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #8F95A6;
+            margin-top: 5px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #FFFFFF;
+            padding: 12px 20px;
+            border-radius: 16px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0274C6, #5994D0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            color: #20222A;
+            margin-bottom: 2px;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: #8F95A6;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            padding: 28px;
+            border-radius: 24px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #0274C6, #5994D0);
+            color: #FFFFFF;
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #10B981, #34D399);
+            color: #FFFFFF;
+        }
+
+        .stat-icon.purple {
+            background: linear-gradient(135deg, #601969, #8B539C);
+            color: #FFFFFF;
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, #F59E0B, #FBBF24);
+            color: #FFFFFF;
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(135deg, #DC2626, #EF4444);
+            color: #FFFFFF;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #20222A;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #8F95A6;
+            font-weight: 600;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            margin-top: 10px;
+            padding: 5px 10px;
+            border-radius: 14px;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .stat-change.negative {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .stat-change.neutral {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+
+        /* Main Panel */
+        .main-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .panel-card {
+            background: #FFFFFF;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #20222A;
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: #8F95A6;
+            margin-top: 5px;
+        }
+
+        /* Search History List */
+        .search-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #F5F6FA;
+            border-radius: 16px;
+            transition: background 0.2s ease;
+        }
+
+        .search-item:hover {
+            background: #E5E7EB;
+        }
+
+        .search-query {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0274C6, #5994D0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 18px;
+        }
+
+        .search-text {
+            font-weight: 600;
+            color: #20222A;
+            font-size: 14px;
+        }
+
+        .search-stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .search-count {
+            font-size: 13px;
+            color: #8F95A6;
+        }
+
+        .search-trend {
+            font-size: 13px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .search-trend.up {
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .search-trend.down {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        /* Employee List */
+        .employee-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: #F5F6FA;
+            border-radius: 16px;
+        }
+
+        .employee-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .employee-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #601969, #8B539C);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .employee-details h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #20222A;
+            margin-bottom: 3px;
+        }
+
+        .employee-details p {
+            font-size: 13px;
+            color: #8F95A6;
+        }
+
+        .employee-stats {
+            display: flex;
+            gap: 30px;
+        }
+
+        .employee-stat {
+            text-align: center;
+        }
+
+        .employee-stat-label {
+            font-size: 11px;
+            color: #8F95A6;
+            margin-bottom: 3px;
+        }
+
+        .employee-stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #20222A;
+        }
+
+        /* Map Container */
+        #donorMap {
+            width: 100%;
+            height: 400px;
+            border-radius: 16px;
+            background: #F5F6FA;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            width: 100%;
+            height: 350px;
+            position: relative;
+        }
+
+        /* Activity Timeline */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 15px;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 45px;
+            width: 2px;
+            height: calc(100% - 20px);
+            background: #E5E7EB;
+        }
+
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0274C6, #5994D0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-bottom: 10px;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #20222A;
+            margin-bottom: 4px;
+        }
+
+        .timeline-description {
+            font-size: 13px;
+            color: #8F95A6;
+            margin-bottom: 5px;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #0274C6;
+            font-weight: 500;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .action-btn {
+            padding: 16px 20px;
+            background: #F5F6FA;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #20222A;
+        }
+
+        .action-btn:hover {
+            background: #0274C6;
+            color: #FFFFFF;
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        /* Distribution Chart */
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .distribution-item {
+            padding: 16px;
+            background: #F5F6FA;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .distribution-label {
+            font-size: 12px;
+            color: #8F95A6;
+            margin-bottom: 8px;
+        }
+
+        .distribution-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #20222A;
+        }
+
+        .distribution-bar {
+            height: 6px;
+            background: #E5E7EB;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .distribution-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0274C6, #5994D0);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .main-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Status Indicator */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-left: 8px;
+        }
+
+        .status-dot.active {
+            background: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .status-dot.offline {
+            background: #8F95A6;
+        }
+
+        /* Full Width Panel */
+        .full-panel {
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <img src="1.png">
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" class="active"><span class="icon">📊</span> Dashboard</a></li>
+            <li><a href="#"><span class="icon">🔍</span> Búsqueda de Muestras</a></li>
+            <li><a href="#"><span class="icon">🧬</span> Genotipos</a></li>
+            <li><a href="#"><span class="icon">🩸</span> Inventario</a></li>
+            <li><a href="#"><span class="icon">🔬</span> Compatibilidad</a></li>
+            <li><a href="#"><span class="icon">💊</span> mapa</a></li>
+            <li><a href="#"><span class="icon">👥</span> Donantes</a></li>
+            <li><a href="#"><span class="icon">📈</span> Reportes</a></li>
+            <li><a href="#"><span class="icon">⚙️</span> Tareas</a></li>
+            <li><a href="#"><span class="icon">⚙️</span> Sistema nacional de genotipos</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h2>Panel de Control</h2>
+                <div class="header-subtitle">Resumen general del banco de sangre molecular</div>
+            </div>
+            <div class="user-profile">
+                <div class="user-avatar">JG</div>
+                <div class="user-info">
+                    <h4>Dr. José González</h4>
+                    <p>Genetista Principal</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon blue">🧬</div>
+                </div>
+                <div class="stat-value">12,847</div>
+                <div class="stat-label">Muestras Totales</div>
+                <div class="stat-change positive">↑ +342 este mes</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon green">✓</div>
+                </div>
+                <div class="stat-value">11,923</div>
+                <div class="stat-label">Genotipos Completos</div>
+                <div class="stat-change positive">↑ 92.8% completitud</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon purple">🔬</div>
+                </div>
+                <div class="stat-value">36</div>
+                <div class="stat-label">Sistemas ISBT</div>
+                <div class="stat-change neutral">RH, MNS, KEL, FY, JK...</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon orange">🎯</div>
+                </div>
+                <div class="stat-value">98.4%</div>
+                <div class="stat-label">Precisión de Matching</div>
+                <div class="stat-change positive">↑ +0.3% vs mes anterior</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon red">⚡</div>
+                </div>
+                <div class="stat-value">1,247</div>
+                <div class="stat-label">Secuenciaciones Activas</div>
+                <div class="stat-change positive">↑ 156 en proceso</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon blue">📋</div>
+                </div>
+                <div class="stat-value">3,589</div>
+                <div class="stat-label">Búsquedas (7 días)</div>
+                <div class="stat-change positive">↑ +18% vs semana anterior</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon green">👥</div>
+                </div>
+                <div class="stat-value">24</div>
+                <div class="stat-label">Personal Activo</div>
+                <div class="stat-change neutral">18 técnicos, 6 genetistas</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-card-header">
+                    <div class="stat-icon purple">🌎</div>
+                </div>
+                <div class="stat-value">8,432</div>
+                <div class="stat-label">Donantes Registrados</div>
+                <div class="stat-change positive">↑ +89 nuevos</div>
+            </div>
+        </div>
+
+        <!-- Main Panels Row 1 -->
+        <div class="main-panel">
+            <!-- Search History -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Búsquedas Más Frecuentes</div>
+                        <div class="panel-subtitle">Términos más buscados en los últimos 7 días</div>
+                    </div>
+                </div>
+                <div class="search-list" id="searchHistory"></div>
+            </div>
+
+            <!-- Employee Performance -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Rendimiento del Personal</div>
+                        <div class="panel-subtitle">Secuenciaciones y revisiones completadas</div>
+                    </div>
+                </div>
+                <div class="employee-list" id="employeeList"></div>
+            </div>
+        </div>
+
+        <!-- Main Panels Row 2 -->
+        <div class="main-panel">
+            <!-- Donor Map -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Distribución Geográfica de Donantes</div>
+                        <div class="panel-subtitle">Ubicación de donantes registrados en el sistema</div>
+                    </div>
+                </div>
+                <div id="donorMap">
+                    <canvas id="mapCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Actividad Reciente</div>
+                        <div class="panel-subtitle">Últimas acciones en el sistema</div>
+                    </div>
+                </div>
+                <div class="timeline" id="activityTimeline"></div>
+            </div>
+        </div>
+
+        <!-- Blood Group Distribution -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Distribución de Antígenos por Sistema ISBT</div>
+                    <div class="panel-subtitle">Prevalencia de fenotipos en el inventario actual</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- System Distribution Grid -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Sistemas Genéticos Analizados</div>
+                    <div class="panel-subtitle">Cobertura por sistema ISBT</div>
+                </div>
+            </div>
+            <div class="distribution-grid" id="systemDistribution"></div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Acciones Rápidas</div>
+                    <div class="panel-subtitle">Funciones principales del sistema</div>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <button class="action-btn">
+                    <div class="action-icon">➕</div>
+                    Nueva Muestra
+                </button>
+                <button class="action-btn">
+                    <div class="action-icon">🔍</div>
+                    Buscar Compatibilidad
+                </button>
+                <button class="action-btn">
+                    <div class="action-icon">📥</div>
+                    Importar Datos
+                </button>
+                <button class="action-btn">
+                    <div class="action-icon">📊</div>
+                    Generar Reporte
+                </button>
+                <button class="action-btn">
+                    <div class="action-icon">🧬</div>
+                    Análisis de Lote
+                </button>
+                <button class="action-btn">
+                    <div class="action-icon">💊</div>
+                    Perfil Farmacogenómico
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const SEARCH_HISTORY = [
+            { query: 'RHD*01W.1', count: 342, trend: '+23%' },
+            { query: 'KEL*01/KEL*02', count: 287, trend: '+18%' },
+            { query: 'FY*02N.01', count: 234, trend: '+31%' },
+            { query: 'JK*01/JK*02', count: 198, trend: '-5%' },
+            { query: 'Kell null', count: 156, trend: '+12%' },
+            { query: 'MNS hybrid', count: 143, trend: '+8%' }
+        ];
+
+        const EMPLOYEES = [
+            { name: 'Dra. María Hernández', role: 'Genetista Senior', avatar: 'MH', sequences: 1847, reviews: 2341 },
+            { name: 'Dr. Carlos Mendoza', role: 'Bioinformático', avatar: 'CM', sequences: 1623, reviews: 1891 },
+            { name: 'Lic. Ana Torres', role: 'Técnico Molecular', avatar: 'AT', sequences: 1456, reviews: 987 },
+            { name: 'Dr. Roberto Silva', role: 'Genetista', avatar: 'RS', sequences: 1289, reviews: 1654 },
+            { name: 'Lic. Patricia Gómez', role: 'Técnico NGS', avatar: 'PG', sequences: 1134, reviews: 876 }
+        ];
+
+        const ACTIVITIES = [
+            { icon: '🧬', title: 'Secuenciación completada', description: 'Muestra SM-2024-12847 - Sistema RH completo', time: 'Hace 5 min' },
+            { icon: '✓', title: 'Compatibilidad encontrada', description: 'Match 98.7% entre donante D-8432 y receptor R-3421', time: 'Hace 12 min' },
+            { icon: '📥', title: 'Importación de datos', description: '156 nuevas muestras importadas desde NGS pipeline', time: 'Hace 23 min' },
+            { icon: '🔬', title: 'Análisis farmacogenómico', description: 'Perfil CYP completado para muestra SM-2024-12831', time: 'Hace 34 min' },
+            { icon: '📊', title: 'Reporte generado', description: 'Informe mensual de distribución de antígenos', time: 'Hace 1 hora' }
+        ];
+
+        const SYSTEMS_DISTRIBUTION = [
+            { system: 'RH', code: '004', coverage: 98.7 },
+            { system: 'MNS', code: '002', coverage: 96.3 },
+            { system: 'KEL', code: '006', coverage: 95.8 },
+            { system: 'FY', code: '008', coverage: 94.2 },
+            { system: 'JK', code: '009', coverage: 93.6 },
+            { system: 'DI', code: '010', coverage: 91.4 },
+            { system: 'DO', code: '014', coverage: 89.7 },
+            { system: 'CO', code: '015', coverage: 88.3 },
+            { system: 'LW', code: '016', coverage: 87.1 },
+            { system: 'CROM', code: '021', coverage: 85.9 },
+            { system: 'KN', code: '022', coverage: 84.2 },
+            { system: 'LU', code: '005', coverage: 82.6 }
+        ];
+
+        // Populate Search History
+        function populateSearchHistory() {
+            const container = document.getElementById('searchHistory');
+            SEARCH_HISTORY.forEach(search => {
+                const div = document.createElement('div');
+                div.className = 'search-item';
+                const trendClass = search.trend.startsWith('+') ? 'up' : 'down';
+                div.innerHTML = `
+                    <div class="search-query">
+                        <div class="search-icon">🔍</div>
+                        <div class="search-text">${search.query}</div>
+                    </div>
+                    <div class="search-stats">
+                        <div class="search-count">${search.count} búsquedas</div>
+                        <div class="search-trend ${trendClass}">${search.trend}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Populate Employee List
+        function populateEmployees() {
+            const container = document.getElementById('employeeList');
+            EMPLOYEES.forEach(emp => {
+                const div = document.createElement('div');
+                div.className = 'employee-item';
+                div.innerHTML = `
+                    <div class="employee-info">
+                        <div class="employee-avatar">${emp.avatar}</div>
+                        <div class="employee-details">
+                            <h4>${emp.name}</h4>
+                            <p>${emp.role} <span class="status-dot active"></span></p>
+                        </div>
+                    </div>
+                    <div class="employee-stats">
+                        <div class="employee-stat">
+                            <div class="employee-stat-label">Secuencias</div>
+                            <div class="employee-stat-value">${emp.sequences}</div>
+                        </div>
+                        <div class="employee-stat">
+                            <div class="employee-stat-label">Revisiones</div>
+                            <div class="employee-stat-value">${emp.reviews}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Populate Activity Timeline
+        function populateActivity() {
+            const container = document.getElementById('activityTimeline');
+            ACTIVITIES.forEach(activity => {
+                const div = document.createElement('div');
+                div.className = 'timeline-item';
+                div.innerHTML = `
+                    <div class="timeline-marker">${activity.icon}</div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">${activity.title}</div>
+                        <div class="timeline-description">${activity.description}</div>
+                        <div class="timeline-time">${activity.time}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Populate System Distribution
+        function populateSystemDistribution() {
+            const container = document.getElementById('systemDistribution');
+            SYSTEMS_DISTRIBUTION.forEach(sys => {
+                const div = document.createElement('div');
+                div.className = 'distribution-item';
+                div.innerHTML = `
+                    <div class="distribution-label">${sys.system} (${sys.code})</div>
+                    <div class="distribution-value">${sys.coverage}%</div>
+                    <div class="distribution-bar">
+                        <div class="distribution-fill" style="width: ${sys.coverage}%"></div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Draw Distribution Chart
+        function drawDistributionChart() {
+            const canvas = document.getElementById('distributionChart');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+            canvas.width = parent.offsetWidth;
+            canvas.height = parent.offsetHeight;
+
+            const padding = 60;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding * 2;
+
+            // Data for antigens
+            const antigens = [
+                { name: 'D+', value: 85, color: '#0274C6' },
+                { name: 'C+', value: 68, color: '#10B981' },
+                { name: 'E+', value: 29, color: '#601969' },
+                { name: 'c+', value: 80, color: '#F59E0B' },
+                { name: 'e+', value: 98, color: '#DC2626' },
+                { name: 'K+', value: 9, color: '#8B539C' },
+                { name: 'k+', value: 99.8, color: '#0B65AB' },
+                { name: 'Fya+', value: 66, color: '#059669' },
+                { name: 'Fyb+', value: 83, color: '#FBBF24' },
+                { name: 'Jka+', value: 77, color: '#EF4444' }
+            ];
+
+            const maxValue = 100;
+            const barWidth = chartWidth / antigens.length;
+
+            // Grid lines
+            ctx.strokeStyle = '#E5E7EB';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 5; i++) {
+                const y = padding + (chartHeight / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - padding, y);
+                ctx.stroke();
+
+                // Y-axis labels
+                ctx.fillStyle = '#8F95A6';
+                ctx.font = '12px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(`${100 - (i * 20)}%`, padding - 10, y + 4);
+            }
+
+            // Bars
+            antigens.forEach((ag, i) => {
+                const x = padding + (i * barWidth) + (barWidth * 0.2);
+                const barH = (ag.value / maxValue) * chartHeight;
+                const y = padding + chartHeight - barH;
+
+                // Gradient
+                const gradient = ctx.createLinearGradient(0, y, 0, padding + chartHeight);
+                gradient.addColorStop(0, ag.color);
+                gradient.addColorStop(1, ag.color + '80');
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth * 0.6, barH);
+
+                // Value on top
+                ctx.fillStyle = '#20222A';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${ag.value}%`, x + (barWidth * 0.3), y - 8);
+
+                // Label
+                ctx.fillStyle = '#8F95A6';
+                ctx.font = '13px sans-serif';
+                ctx.fillText(ag.name, x + (barWidth * 0.3), padding + chartHeight + 25);
+            });
+        }
+
+        // Draw Donor Map
+        function drawDonorMap() {
+            const canvas = document.getElementById('mapCanvas');
+            if (!canvas) return;
+
+            const parent = canvas.parentElement;
+            canvas.width = parent.offsetWidth;
+            canvas.height = parent.offsetHeight;
+
+            const ctx = canvas.getContext('2d');
+
+            // Background gradient
+            const bgGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            bgGradient.addColorStop(0, '#E0F2FE');
+            bgGradient.addColorStop(1, '#F5F6FA');
+            ctx.fillStyle = bgGradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Simulate map regions with donor concentration
+            const regions = [
+                { x: 120, y: 150, size: 80, donors: 2847, name: 'Guadalajara' },
+                { x: 300, y: 280, size: 65, donors: 1923, name: 'CDMX' },
+                { x: 450, y: 180, size: 45, donors: 1234, name: 'Monterrey' },
+                { x: 200, y: 320, size: 35, donors: 876, name: 'Querétaro' },
+                { x: 380, y: 120, size: 30, donors: 652, name: 'León' },
+                { x: 520, y: 290, size: 28, donors: 543, name: 'Puebla' }
+            ];
+
+            regions.forEach(region => {
+                // Outer glow
+                const glowGradient = ctx.createRadialGradient(region.x, region.y, 0, region.x, region.y, region.size);
+                glowGradient.addColorStop(0, 'rgba(2, 116, 198, 0.4)');
+                glowGradient.addColorStop(1, 'rgba(2, 116, 198, 0)');
+                ctx.fillStyle = glowGradient;
+                ctx.beginPath();
+                ctx.arc(region.x, region.y, region.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Inner circle
+                const circleGradient = ctx.createRadialGradient(region.x, region.y, 0, region.x, region.y, region.size * 0.4);
+                circleGradient.addColorStop(0, '#0274C6');
+                circleGradient.addColorStop(1, '#5994D0');
+                ctx.fillStyle = circleGradient;
+                ctx.beginPath();
+                ctx.arc(region.x, region.y, region.size * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Text
+                ctx.fillStyle = '#20222A';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(region.name, region.x, region.y + region.size + 20);
+                
+                ctx.fillStyle = '#0274C6';
+                ctx.font = '12px sans-serif';
+                ctx.fillText(`${region.donors} donantes`, region.x, region.y + region.size + 35);
+            });
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            populateSearchHistory();
+            populateEmployees();
+            populateActivity();
+            populateSystemDistribution();
+            drawDistributionChart();
+            drawDonorMap();
+        });
+
+        window.addEventListener('resize', function() {
+            drawDistributionChart();
+            drawDonorMap();
+        });
+    </script>
+</body>
+</html>
